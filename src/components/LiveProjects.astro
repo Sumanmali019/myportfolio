@@ -67,7 +67,15 @@ const shelves = liveTrays
               >
                 <span class="shelf__tile">
                   {item.logo ? (
-                    <img src={item.logo} alt="" width="56" height="56" />
+                    <img
+                      src={item.logo}
+                      alt=""
+                      width="56"
+                      height="56"
+                      loading="lazy"
+                      decoding="async"
+                      fetchpriority="low"
+                    />
                   ) : (
                     <span class="shelf__initial" aria-hidden="true">
                       {item.name.charAt(0)}

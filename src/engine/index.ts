@@ -458,8 +458,10 @@ function boot(): void {
   /* ---------- sound ---------- */
 
   const sfx = sound();
-  // Ready ahead of time: the typing starts on the very frame his hands start onto the keys.
-  sfx.preload(['typing', 'click']);
+  // Only the (small) click ahead of time, so the very first press is heard. Nothing plays before
+  // a gesture, and that first gesture fetches the rest (sound.ts unlock), long before the typing
+  // scenes: the 250 KB typing loop must not compete with the first paint.
+  sfx.preload(['click']);
   let cueScene = -1;
   let cueHold = 0;
   let lastView = 0;
@@ -680,6 +682,7 @@ function boot(): void {
   root.dataset.engine = 'ready';
 }
 
+// Loaded after the first frame is painted (pages/index.astro), so the document is ready by now.
 if (document.readyState === 'loading')
   document.addEventListener('DOMContentLoaded', boot, { once: true });
 else boot();

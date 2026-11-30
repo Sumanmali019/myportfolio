@@ -54,7 +54,8 @@ export interface Obj {
   apart: number[];
 }
 
-const NOT_DRAWN = new Set([
+/* The structural rules below are shared with prewrap.ts, which wraps the inline intro at build. */
+export const NOT_DRAWN = new Set([
   'defs',
   'title',
   'desc',
@@ -69,7 +70,10 @@ const NOT_DRAWN = new Set([
   'pattern',
   'symbol',
 ]);
-const LOOK_THROUGH = new Set(['g', 'svg', 'a']);
+export const LOOK_THROUGH = new Set(['g', 'svg', 'a']);
+/** Suman: kept whole, never split into parts. */
+export const isAvatar = (id: string, hasView: boolean): boolean =>
+  hasView || id === 'me' || id.startsWith('me-');
 const SCREEN = /monitor|phone|screen|laptop|tablet/;
 const SHUFFLED = /shelf|book/;
 
@@ -169,7 +173,7 @@ export function collectObjects(svg: SVGSVGElement): Obj[] {
     .map((el) => {
       const id = el.dataset.id ?? '';
       const screen = SCREEN.test(id);
-      const avatar = el.hasAttribute('data-view') || id === 'me' || id.startsWith('me-');
+      const avatar = isAvatar(id, el.hasAttribute('data-view'));
       const parts = avatar ? [] : partElements(el).map((c) => measure(wrap(c), screen));
       const n = parts.length;
       const apart = SHUFFLED.test(id) ? shuffled(n, id) : parts.map((_, k) => n - 1 - k);

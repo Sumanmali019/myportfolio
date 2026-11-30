@@ -1,6 +1,9 @@
 ---
 import '@fontsource/dm-mono/400.css';
 import '@fontsource/dm-mono/500.css';
+// The first screen's text is DM Mono: preloaded so it doesn't wait for the stylesheet.
+import dmMono400 from '@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2?url';
+import dmMono500 from '@fontsource/dm-mono/files/dm-mono-latin-500-normal.woff2?url';
 import '@fontsource/special-elite/400.css';
 import '../styles/tokens.css';
 import '../styles/palettes.css';
@@ -76,6 +79,8 @@ const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
 <html lang="en-IN" data-palette="night" data-scene={scenes[0]!.id}>
   <head>
     <SeoHead title={title} description={description} profile={profile} />
+    <link rel="preload" href={dmMono400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={dmMono500} as="font" type="font/woff2" crossorigin />
     <noscript>
       <style>
         .stage,
@@ -116,7 +121,9 @@ const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
     <SceneText scenes={scenes} beats={beats} profile={profile} />
     <script type="application/json" id="engine-data" set:html={json} />
     <script>
-      import '../engine/index';
+      // The engine (scenes, sounds, the player) loads after the first frame is painted: the intro
+      // is already in the HTML above, so it shows at once instead of waiting for ~70 KB of script.
+      requestAnimationFrame(() => setTimeout(() => void import('../engine/index')));
     </script>
   </body>
 </html>
