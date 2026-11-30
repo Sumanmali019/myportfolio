@@ -16,7 +16,7 @@ the site.
  Admin UI (embedded, /)  ──REST──►  Go API  ──►  Firestore            (content)
                                       │     ──►  Firebase Storage     (uploads)
                                       │
-            Publish ──► deploy hook (Vercel) ──► site build
+            Publish ──► deploy hook (Cloudflare Pages) ──► site build
                                                    │ prebuild: scripts/content/pull.mjs
                                                    └─ GET /api/v1/content → src/content/remote*.json
                                                       + downloads uploads into public/remote/
@@ -55,17 +55,17 @@ To build the site from the admin's content:
 CONTENT_API_URL=http://localhost:8099 pnpm build
 ```
 
-## Deploy (Firebase + Cloud Run + Vercel)
+## Deploy (Firebase + Cloud Run + Cloudflare Pages)
 
 1. In the Firebase console (project `portfolio-self-v1`), create the **Firestore** database
    and enable **Storage**.
 2. Deploy the API:
-   `gcloud run deploy portfolio-admin --source backend --region asia-south1 --set-env-vars FIREBASE_PROJECT_ID=portfolio-self-v1,FIREBASE_STORAGE_BUCKET=portfolio-self-v1.firebasestorage.app,DEPLOY_HOOK_URL=<vercel hook>`.
+   `gcloud run deploy portfolio-admin --source backend --region asia-south1 --set-env-vars FIREBASE_PROJECT_ID=portfolio-self-v1,FIREBASE_STORAGE_BUCKET=portfolio-self-v1.firebasestorage.app,DEPLOY_HOOK_URL=<Cloudflare Pages deploy hook>`.
    Give its service account the _Cloud Datastore User_ and _Storage Object Admin_ roles. **Add
    authentication before you make it reachable** (see above).
-3. In Vercel, create a deploy hook (Settings → Git → Deploy Hooks) and use it as
-   `DEPLOY_HOOK_URL`. Set `CONTENT_API_URL=<Cloud Run URL>` in the project's environment
-   variables.
+3. In Cloudflare Pages, create a deploy hook (project → Settings → Builds → Deploy hooks,
+   branch `main`) and use it as `DEPLOY_HOOK_URL`. Set `CONTENT_API_URL=<Cloud Run URL>` in
+   the Pages project's environment variables.
 4. Open the admin, edit, then **Publish**. The site rebuilds with your changes in about 1–2
    minutes.
 

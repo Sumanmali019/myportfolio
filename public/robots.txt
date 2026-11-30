@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://suman-day-portfolio.vercel.app/sitemap-index.xml
+Sitemap: https://suman-day-portfolio.pages.dev/sitemap-index.xml
