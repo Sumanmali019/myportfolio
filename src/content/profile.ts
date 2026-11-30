@@ -4,8 +4,9 @@
  * they are replaced.
  */
 import type { ProfileInput } from './schema';
+import { withRemoteProfile } from './remote';
 
-export const profile = {
+const local = {
   name: 'Suman Mali',
   headline: 'SDE-2 · Technical Lead · Full-stack Developer',
   city: 'Kolkata, West Bengal, India',
@@ -209,3 +210,6 @@ export const profile = {
     resume: '/resume.pdf',
   },
 } satisfies ProfileInput;
+
+/** The admin's published content (src/content/remote.ts) when there is any, else the above. */
+export const profile = withRemoteProfile(local);

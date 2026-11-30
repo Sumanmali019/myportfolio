@@ -67,6 +67,16 @@ You never need to touch engine code to change text, links, order or numbers.
 
 ---
 
+## Admin portal (`backend/`)
+
+An admin in Go (Firestore + Firebase Storage) for editing the profile, companies, projects,
+apps (Play Store, App Store and website links, download counts, monitor screenshots),
+animations and uploads without code. **Publish** triggers a site rebuild, and the build pulls
+the published content first (`prebuild` → `scripts/content/pull.mjs`, only when
+`CONTENT_API_URL` is set). Without it, the site builds from `src/content/` as before. To try it
+locally: `cd backend && docker compose up --build`, then open http://localhost:8099. See
+[backend/README.md](backend/README.md). There is no login yet, so keep the admin private.
+
 ## Adding a chapter
 
 1. **Art:** add `src/assets/scenes/desktop/NN-name.svg` (viewBox `0 0 1440 900`) and

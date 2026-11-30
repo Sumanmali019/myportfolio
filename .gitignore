@@ -12,3 +12,12 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Admin: files downloaded at build time (scripts/content/pull.mjs)
+public/remote/
+# Admin backend local data
+backend/data/
+backend/bin/
+# Firebase service-account keys: secrets, never commit
+*firebase-adminsdk*.json
+service-account*.json

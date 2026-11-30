@@ -10,6 +10,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "prebuild": "node scripts/content/pull.mjs",
     "build": "astro build && node scripts/check-budgets.mjs",
     "preview": "astro preview --port 4321",
     "lint": "eslint . --ext .ts,.astro,.mjs,.cjs && prettier --check .",
@@ -21,6 +22,8 @@
     "test:visual": "cross-env VISUAL=1 playwright test tests/e2e/visual.spec.ts",
     "svg:optimize": "node scripts/optimize-svg.mjs",
     "art": "node --experimental-strip-types --no-warnings scripts/art/generate-scenes.mjs",
+    "content:export": "node --experimental-strip-types --no-warnings scripts/content/export.mjs && prettier --write backend/seed/content.json",
+    "content:pull": "node scripts/content/pull.mjs",
     "og": "node scripts/render-og.mjs",
     "budgets": "node scripts/check-budgets.mjs",
     "lhci": "lhci autorun",

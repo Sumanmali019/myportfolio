@@ -1,0 +1,499 @@
+{
+  "version": "seed",
+  "profile": {
+    "name": "Suman Mali",
+    "headline": "SDE-2 · Technical Lead · Full-stack Developer",
+    "city": "Kolkata, West Bengal, India",
+    "intro": "I lead teams that ship scalable products across cloud, AI and mobile — and I like asking why the chart moved.",
+    "about": "Technical Lead with a production-engineering background (Jadavpur University). I lead projects across cloud, AI and data analytics, working with engineers, designers and PMs. I do code reviews, mentoring and knowledge sharing, and help teams own their work while staying aligned with the architecture.",
+    "status": "Open to roles — Kolkata · On-site / Hybrid / Remote",
+    "now": "Building the next one.",
+    "writing": [
+      "iOS alarm list vs Android's radial dial — if it works, don't touch it.",
+      "Android 15 needs 16KB page sizes. Checked every .so file. No warnings.",
+      "Twilio A2P 10DLC: never submit the bundle before the brand. Error 30758 taught me.",
+      "Candy Crush runs on one number: pass proximity. Brilliant — and a little uncomfortable.",
+      "Sandboxed doesn't mean contained. Safety infra is load-bearing now."
+    ],
+    "education": [
+      {
+        "school": "Jadavpur University",
+        "course": "B.E. Production Engineering",
+        "period": "2017 – 2021",
+        "short": "JU 2017–21"
+      },
+      {
+        "school": "Scaler",
+        "course": "Computer Software Engineering",
+        "period": "Dec 2023 – Feb 2025",
+        "short": "Scaler 2023–25"
+      }
+    ],
+    "certifications": ["HackerRank Java (Basic)", "HackerRank Problem Solving (Basic)"],
+    "contact": {
+      "email": "sumanmali019@gmail.com",
+      "linkedin": "https://www.linkedin.com/in/suman-mali-3408981ab/",
+      "github": "https://github.com/Sumanmali019",
+      "resume": "/resume.pdf"
+    }
+  },
+  "companies": [
+    {
+      "id": "neura-dynamics",
+      "company": "Neura Dynamics",
+      "role": "Technical Lead",
+      "period": "May 2024 – Present",
+      "start": 2024,
+      "location": "Remote",
+      "apps": ["Klass Online (Google Play)", "Ayantra (Google Play)", "DocPharma", "MeritHyre"],
+      "stack": ["AWS", "Java", "GenAI", "Next.js", "Azure DevOps"],
+      "highlights": [
+        "Leads delivery across cloud, AI and mobile projects",
+        "Code reviews, mentoring and architecture alignment"
+      ]
+    },
+    {
+      "id": "beworld",
+      "company": "BeWorld",
+      "role": "Frontend Engineer",
+      "period": "Sep 2023 – Nov 2023",
+      "start": 2023,
+      "location": "Hyderabad",
+      "apps": ["BeWorld", "Current Affairs Daily GK"],
+      "stack": ["Flutter", "Codemagic"],
+      "highlights": [
+        "Testing time −50%",
+        "Test coverage +40%",
+        "User engagement +30%",
+        "Codemagic CI/CD to App Store & Play Store"
+      ]
+    },
+    {
+      "id": "cloudcraftz",
+      "company": "Cloudcraftz",
+      "role": "Associate Software Developer",
+      "period": "Jan 2022 – Oct 2023",
+      "start": 2022,
+      "location": "Kolkata",
+      "apps": ["QOMIX"],
+      "stack": ["Integration testing", "Performance testing"],
+      "highlights": ["System integration & performance testing for QOMIX"]
+    }
+  ],
+  "projects": [
+    {
+      "id": "quiet-shelf",
+      "name": "The Quiet Shelf",
+      "url": "https://thequietshelf.art",
+      "summary": "A reading community with recommendations and Currently Reading / Read Later / Completed lists.",
+      "stack": ["Python", "FastAPI", "React", "Tailwind CSS"],
+      "logo": "asset:apps/quietshelf-logo.webp"
+    },
+    {
+      "id": "khyaati",
+      "name": "Khyaati Prakashan",
+      "url": "https://khyaatiprakashan.store",
+      "summary": "Author Portal, Admin Portal and Book Marketplace for a publishing house.",
+      "stack": ["Go", "REST APIs", "RBAC", "React", "Tailwind CSS", "Google Cloud"],
+      "logo": "asset:apps/khyaati-logo.webp"
+    },
+    {
+      "id": "flutter-pr",
+      "name": "Flutter open-source contribution",
+      "url": "https://github.com/flutter/samples/pull/2293",
+      "summary": "Bug fix in a Flutter sample app — reviewed and merged into the official Flutter repository.",
+      "stack": ["Flutter", "Dart"]
+    },
+    {
+      "id": "sse-repo",
+      "name": "SSE vs WebSockets streaming chat",
+      "url": "https://github.com/your-username/sse-vs-websockets-chat",
+      "summary": "Boilerplate comparing Server-Sent Events and WebSockets for streaming AI chat.",
+      "stack": ["Python", "FastAPI"]
+    }
+  ],
+  "apps": [
+    {
+      "id": "qomix",
+      "name": "QOMIX",
+      "company": "Cloudcraftz",
+      "scene": "03-kolkata",
+      "downloads": 10000,
+      "badge": "10K+ downloads",
+      "summary": "System-integration and performance test suites for the QOMIX app.",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.optiquesutra.school&hl=en"
+      },
+      "showcase": {
+        "logo": "asset:apps/qomix-logo.webp",
+        "about": "A comic-reading app from Auteur with an all-star line-up of creators. At Cloudcraftz, I wrote its system-integration and performance test suites in Flutter, keeping the feed and reader fast and stable.",
+        "stack": ["Flutter", "Dart", "Integration tests", "Performance tests"],
+        "shots": [
+          {
+            "url": "asset:apps/qomix-1.webp",
+            "caption": "Splash screen featuring illustrated comic creators"
+          },
+          {
+            "url": "asset:apps/qomix-2.webp",
+            "caption": "Reading a nonfiction comic story"
+          },
+          {
+            "url": "asset:apps/qomix-3.webp",
+            "caption": "Grid of free comics filtered by category"
+          },
+          {
+            "url": "asset:apps/qomix-4.webp",
+            "caption": "Home feed with featured comics carousel"
+          }
+        ],
+        "accent": "#f2b84b",
+        "store": {
+          "title": "QOMIX",
+          "publisher": "Auteur Pte. Ltd.",
+          "downloads": "10K+",
+          "rating": "4.3★",
+          "reviews": "53 reviews"
+        }
+      }
+    },
+    {
+      "id": "ten90",
+      "name": "Tan90",
+      "company": "Cloudcraftz",
+      "scene": "03-kolkata",
+      "summary": "OMR exam app: answer keys, bubble sheets, scanning and reports.",
+      "badge": "500+ downloads",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.ekodroid.tanninety"
+      },
+      "showcase": {
+        "logo": "asset:apps/ten90-logo.webp",
+        "about": "An exam app for teachers: set the answer key, print OMR bubble sheets, scan the students’ sheets with the phone camera and get graded reports in seconds.",
+        "stack": ["Flutter", "Dart", "OMR scanning", "PDF export"],
+        "shots": [
+          {
+            "url": "asset:apps/ten90-1.webp",
+            "caption": "Exam list with sync and visibility status"
+          },
+          {
+            "url": "asset:apps/ten90-2.webp",
+            "caption": "Answer key setup with MCQ and true/false"
+          },
+          {
+            "url": "asset:apps/ten90-3.webp",
+            "caption": "Scan answer sheets to generate a report"
+          },
+          {
+            "url": "asset:apps/ten90-4.webp",
+            "caption": "OMR bubble sheet preview and PDF export"
+          }
+        ],
+        "accent": "#8f7ad6",
+        "store": {
+          "title": "Tan-ninety Scanner",
+          "publisher": "Ekodroid labs",
+          "downloads": "500+"
+        }
+      }
+    },
+    {
+      "id": "beworld",
+      "name": "BeWorld",
+      "company": "BeWorld",
+      "scene": "05-hyderabad",
+      "downloads": 500000,
+      "badge": "500K+ downloads",
+      "summary": "Flutter app with Codemagic CI/CD to the App Store and Play Store.",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.mybeworld.beWorldApp"
+      },
+      "showcase": {
+        "logo": "asset:apps/beworld-logo.webp",
+        "about": "A Bengali social hub with 500K+ downloads: a social feed plus mini apps for news (Khobor), games and an AI assistant. I built features in Flutter and set up Codemagic CI/CD to both stores.",
+        "stack": ["Flutter", "Riverpod", "Codemagic CI/CD", "Firebase"],
+        "shots": [
+          {
+            "url": "asset:apps/beworld-1.webp",
+            "caption": "Social feed with links to mini apps"
+          },
+          {
+            "url": "asset:apps/beworld-2.webp",
+            "caption": "Khobor news feed by category"
+          },
+          {
+            "url": "asset:apps/beworld-3.webp",
+            "caption": "Games hub with search and genre filters"
+          },
+          {
+            "url": "asset:apps/beworld-4.webp",
+            "caption": "Ask Anything AI assistant intro"
+          }
+        ],
+        "accent": "#6366f1",
+        "store": {
+          "title": "BeWorld : Bengali Social Hub",
+          "publisher": "BeWorld Webservice PVT LTD.",
+          "downloads": "500K+",
+          "rating": "3.0★",
+          "reviews": "414 reviews"
+        }
+      }
+    },
+    {
+      "id": "cadgk",
+      "name": "Current Affairs Daily GK",
+      "company": "BeWorld",
+      "scene": "05-hyderabad",
+      "downloads": 50000,
+      "badge": "50K+ downloads",
+      "summary": "Daily current-affairs and GK quiz app.",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.current_affairs_app.jobsafal.com"
+      },
+      "showcase": {
+        "logo": "asset:apps/cadgk-logo.webp",
+        "about": "A daily current-affairs and GK app for exam aspirants, with 50K+ downloads: news tagged by exam, revision capsules and practice quizzes, in English and Hindi.",
+        "stack": ["Flutter", "Dart", "REST APIs", "Localisation"],
+        "shots": [
+          {
+            "url": "asset:apps/cadgk-1.webp",
+            "caption": "Daily current affairs tagged by exam"
+          },
+          {
+            "url": "asset:apps/cadgk-2.webp",
+            "caption": "Full news story in scroll reading mode"
+          },
+          {
+            "url": "asset:apps/cadgk-3.webp",
+            "caption": "Revision timeline and monthly capsules"
+          },
+          {
+            "url": "asset:apps/cadgk-4.webp",
+            "caption": "Practice dashboard with quizzes, in Hindi"
+          }
+        ],
+        "accent": "#e07b26",
+        "store": {
+          "title": "Current Affairs Daily GK",
+          "publisher": "BeWorld Webservice PVT LTD.",
+          "downloads": "50K+"
+        }
+      }
+    },
+    {
+      "id": "docpharma",
+      "name": "DocPharma",
+      "company": "Neura Dynamics",
+      "scene": "09-neura-apps",
+      "summary": "India’s first healthcare quick-commerce supply chain: prescription medicines in under 30 minutes.",
+      "links": {
+        "web": "https://docpharma.in"
+      },
+      "showcase": {
+        "logo": "asset:apps/docpharma-logo.webp",
+        "about": "India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.",
+        "stack": ["Next.js", "React", "FastAPI", "Docker"],
+        "shots": [
+          {
+            "url": "asset:apps/docpharma-1.webp",
+            "caption": "Landing hero for 30-minute medicine delivery"
+          },
+          {
+            "url": "asset:apps/docpharma-2.webp",
+            "caption": "Five-step fulfilment platform overview"
+          },
+          {
+            "url": "asset:apps/docpharma-3.webp",
+            "caption": "Healthcare brands that trust DocPharma"
+          },
+          {
+            "url": "asset:apps/docpharma-4.webp",
+            "caption": "Key delivery stats and partner integrations"
+          }
+        ],
+        "accent": "#1e88c7",
+        "site": {
+          "url": "docpharma.in",
+          "title": "DocPharma — Healthcare quick commerce"
+        }
+      }
+    },
+    {
+      "id": "klass-online",
+      "name": "Klass Online",
+      "company": "Neura Dynamics",
+      "scene": "09-neura-apps",
+      "downloads": 100,
+      "badge": "100+ downloads",
+      "role": "Tech Lead",
+      "summary": "Online-learning app on Google Play, built for a client in Qatar.",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.klass.online"
+      },
+      "showcase": {
+        "logo": "asset:apps/klass-logo.webp",
+        "about": "An app to learn or teach any skill live, built for a client in Qatar. As Tech Lead, I shipped the Flutter app, the FastAPI booking backend and its Docker setup.",
+        "stack": ["Flutter", "FastAPI", "PostgreSQL", "Docker"],
+        "shots": [
+          {
+            "url": "asset:apps/klass-1.webp",
+            "caption": "Home with instructor search and sessions"
+          },
+          {
+            "url": "asset:apps/klass-2.webp",
+            "caption": "Creative skill categories and top instructors"
+          },
+          {
+            "url": "asset:apps/klass-3.webp",
+            "caption": "Choose to sign up as teacher or learner"
+          },
+          {
+            "url": "asset:apps/klass-4.webp",
+            "caption": "Weekly calendar of booked sessions"
+          }
+        ],
+        "accent": "#2f6bff",
+        "store": {
+          "title": "Klass Online",
+          "publisher": "Klass Online LLC",
+          "downloads": "100+"
+        }
+      }
+    },
+    {
+      "id": "ayantra",
+      "name": "Ayantra",
+      "company": "Neura Dynamics",
+      "scene": "09-neura-apps",
+      "downloads": 50,
+      "badge": "50+ downloads",
+      "summary": "A calmer way to navigate life: reflections, phases and the people in them.",
+      "links": {
+        "playStore": "https://play.google.com/store/apps/details?id=com.ayantra.ai"
+      },
+      "showcase": {
+        "logo": "asset:apps/ayantra-logo.webp",
+        "about": "A calmer way to navigate life: AI reflections on your situations, the phases you go through and the people in them, with end-to-end encrypted conversations.",
+        "stack": ["Flutter", "FastAPI", "LLMs", "E2E encryption", "Docker"],
+        "shots": [
+          {
+            "url": "asset:apps/ayantra-1.webp",
+            "caption": "Add a person to see their influence"
+          },
+          {
+            "url": "asset:apps/ayantra-2.webp",
+            "caption": "AI reflection on a personal situation"
+          },
+          {
+            "url": "asset:apps/ayantra-3.webp",
+            "caption": "Life phase view with saved reflections"
+          },
+          {
+            "url": "asset:apps/ayantra-4.webp",
+            "caption": "End-to-end encrypted conversations"
+          }
+        ],
+        "accent": "#a0663f",
+        "store": {
+          "title": "Ayantra",
+          "publisher": "AyantraPath Private Limited",
+          "downloads": "50+"
+        }
+      }
+    },
+    {
+      "id": "merithyre",
+      "name": "MeritHyre",
+      "company": "Neura Dynamics",
+      "scene": "09-neura-apps",
+      "summary": "AI-led interviews and a recruiting assistant, with Twilio SMS (A2P 10DLC) to reach candidates.",
+      "links": {
+        "web": "https://merithyre.ai"
+      },
+      "showcase": {
+        "logo": "asset:apps/merithyre-logo.webp",
+        "about": "AI-led interviews and a recruiting assistant: campaigns, candidate scores and an LLM interview agent, with Twilio SMS (A2P 10DLC) to reach candidates.",
+        "stack": ["Next.js", "Python", "LLMs", "Twilio", "Redis"],
+        "shots": [
+          {
+            "url": "asset:apps/merithyre-1.webp",
+            "caption": "Hiring dashboard with campaigns and scores"
+          },
+          {
+            "url": "asset:apps/merithyre-2.webp",
+            "caption": "AI recruiting assistant chat"
+          }
+        ],
+        "accent": "#7c4dff",
+        "site": {
+          "url": "merithyre.ai",
+          "title": "MeritHyre — AI interviews"
+        }
+      }
+    }
+  ],
+  "animations": [
+    {
+      "id": "graduation-cap-toss",
+      "name": "Graduation cap toss",
+      "scene": "02-graduation",
+      "description": "Suman throws his cap; the camera follows it.",
+      "wired": true
+    },
+    {
+      "id": "typing-top-view",
+      "name": "Typing (his hands)",
+      "scene": "03-kolkata",
+      "description": "His hands on the keyboard, seen from his eyes.",
+      "wired": true
+    },
+    {
+      "id": "interview-offer-mail",
+      "name": "Interview → offer (BeWorld)",
+      "scene": "04-interview",
+      "description": "Video interview, then the offer mail and PDF.",
+      "wired": true
+    },
+    {
+      "id": "india-flight-ccu-hyd",
+      "name": "Flight Kolkata → Hyderabad",
+      "scene": "04-flight-hyd",
+      "description": "The in-flight map.",
+      "wired": true
+    },
+    {
+      "id": "day-night-hyd",
+      "name": "Hyderabad day and night",
+      "scene": "05-hyderabad",
+      "description": "The Hyderabad room through the day.",
+      "wired": true
+    },
+    {
+      "id": "india-flight-hyd-ccu",
+      "name": "Flight Hyderabad → Kolkata",
+      "scene": "07-flight-home",
+      "description": "The in-flight map home.",
+      "wired": true
+    },
+    {
+      "id": "flutter-oss-contributor",
+      "name": "Flutter open-source PR",
+      "scene": "10-open-source",
+      "description": "Writing and merging the Flutter PR.",
+      "wired": true
+    },
+    {
+      "id": "interview-offer-mail-neura",
+      "name": "Interview → offer (Neura)",
+      "scene": "08-interview",
+      "description": "Video interview, then the offer from Neura Dynamics.",
+      "wired": true
+    },
+    {
+      "id": "mouse-top-view",
+      "name": "Mouse click close-up",
+      "description": "His hand on the mouse, shown on every on-screen click.",
+      "wired": true
+    }
+  ]
+}

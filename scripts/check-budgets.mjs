@@ -3,7 +3,7 @@
  * Fails the build if the client JavaScript is over 71 KB gzipped (total) or any scene SVG
  * is over 120 KB gzipped. Runs after `astro build` against dist/.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
@@ -33,9 +33,17 @@ const errors = [];
 
 const js = files.filter((f) => f.endsWith('.js'));
 const jsTotal = js.reduce((n, f) => n + gz(f), 0);
-console.log(`JS (gzip, total of ${js.length} file(s)): ${kb(jsTotal)} / ${kb(JS_BUDGET)}`);
-if (jsTotal > JS_BUDGET)
-  errors.push(`JavaScript is ${kb(jsTotal)} gzipped — budget ${kb(JS_BUDGET)}`);
+// Content published from the admin (scripts/content/pull.mjs) ships with the client as data:
+// it raises the allowance by its own size, so the budget keeps policing code, and adding an
+// app in the admin never fails the site's build.
+const remoteApps = resolve('src/content/remote-apps.json');
+const contentAllowance = existsSync(remoteApps) ? gz(remoteApps) : 0;
+const jsBudget = JS_BUDGET + contentAllowance;
+console.log(
+  `JS (gzip, total of ${js.length} file(s)): ${kb(jsTotal)} / ${kb(jsBudget)}${contentAllowance > 64 ? ` (incl. ${kb(contentAllowance)} published content)` : ''}`,
+);
+if (jsTotal > jsBudget)
+  errors.push(`JavaScript is ${kb(jsTotal)} gzipped — budget ${kb(jsBudget)}`);
 
 const svgs = files.filter((f) => f.endsWith('.svg') && f.includes('_astro'));
 let biggest = 0;

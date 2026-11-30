@@ -745,6 +745,36 @@ button.scene-link {
     opacity 0.2s ease,
     transform 0.2s ease;
 }
+.shelf__items > li {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+}
+/* An app's other links (App Store, website…) under it, set in the admin. */
+.shelf__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+  max-width: 7.2rem;
+  pointer-events: auto;
+}
+.shelf__more a {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: rgb(42 36 56 / 0.85);
+  color: #fbf6ee;
+  font-size: 0.6rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.shelf__more a:hover,
+.shelf__more a:focus-visible {
+  background: #01875f;
+}
+.shelf__item.is-flying + .shelf__more {
+  visibility: hidden;
+}
 .shelf__item:hover .shelf__tile,
 .shelf__item:focus-visible .shelf__tile {
   transform: translateY(-6px) rotate(-3deg);

@@ -80,6 +80,20 @@ const shelves = liveTrays
                 <span class="shelf__name">{item.name}</span>
                 <span class="shelf__cta">{item.cta}</span>
               </a>
+              {item.more?.length ? (
+                <span class="shelf__more">
+                  {item.more.map((m) => (
+                    <a
+                      href={m.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${item.name} on ${m.label} (opens in a new tab)`}
+                    >
+                      {m.label} ↗
+                    </a>
+                  ))}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
