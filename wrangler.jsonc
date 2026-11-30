@@ -5,6 +5,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "myportfolio",
   "compatibility_date": "2026-11-01",
+  // Serve on https://myportfolio.sumanmali019.workers.dev (and keep it on across deploys).
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
