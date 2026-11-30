@@ -682,7 +682,14 @@ function boot(): void {
   root.dataset.engine = 'ready';
 }
 
-// Loaded after the first frame is painted (pages/index.astro), so the document is ready by now.
+/**
+ * Boot just after the first frame is painted: the intro is already in the HTML, so it shows at
+ * once and the engine (scenes, sounds, the player) takes over a frame later instead of holding
+ * up the first paint.
+ */
+const start = (): void => {
+  requestAnimationFrame(() => setTimeout(boot, 0));
+};
 if (document.readyState === 'loading')
-  document.addEventListener('DOMContentLoaded', boot, { once: true });
-else boot();
+  document.addEventListener('DOMContentLoaded', start, { once: true });
+else start();
