@@ -338,9 +338,10 @@ html:not([data-scene='00-intro']) .start-choice {
     transform 0.45s ease,
     visibility 0s 0.45s;
 }
+/* Slides up into place. No fade: it is the largest thing on the first screen, and fading in
+   from opacity 0 would delay its first paint (Largest Contentful Paint) by the whole fade. */
 @keyframes start-in {
   from {
-    opacity: 0;
     transform: translate(var(--start-x), 10px);
   }
 }
