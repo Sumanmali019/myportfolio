@@ -62,6 +62,8 @@ export class SceneLoader {
   private readonly pending = new Set<number>();
   private generation = 0;
   private center = -1;
+  /** Bumped per ensure(): a newer window cancels the older one's deferred neighbour loads. */
+  private neighbours = 0;
 
   constructor(private readonly opts: LoaderOptions) {
     this.layout = opts.layout;
@@ -88,7 +90,19 @@ export class SceneLoader {
     }
     // Current scene first, then ahead, then behind.
     const order = [...keep].sort((a, b) => Math.abs(a - index) - Math.abs(b - index) || b - a);
-    for (const i of order) if (!this.mounted.has(i) && !this.pending.has(i)) void this.load(i);
+    const todo = order.filter((i) => !this.mounted.has(i) && !this.pending.has(i));
+    if (todo[0] === index) void this.load(todo.shift()!);
+    if (!todo.length) return;
+    // Its neighbours once the browser is idle (at most ~1 s later): mounting a scene is heavy
+    // work (markup, measuring every part, a scene's own setup) and must not hold up the first
+    // paint or the current scene.
+    const gen = ++this.neighbours;
+    const run = () => {
+      if (gen !== this.neighbours) return;
+      for (const i of todo) if (!this.mounted.has(i) && !this.pending.has(i)) void this.load(i);
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1000 });
+    else setTimeout(run, 150);
   }
 
   /** Switch art set (desktop ↔ mobile): drop everything and reload around the current scene. */
