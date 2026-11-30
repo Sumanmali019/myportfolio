@@ -1,0 +1,12 @@
+// Cloudflare Workers (static assets): serves the Astro build in dist/.
+// Built by Workers Builds on every push to main (`pnpm run build`, then `npx wrangler deploy`).
+// dist/_headers (from public/_headers) sets the security and cache headers.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "myportfolio",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+  },
+}

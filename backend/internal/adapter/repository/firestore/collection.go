@@ -39,7 +39,7 @@ func decode[T any](data map[string]any) (T, error) {
 func (c *Collection[T]) List(ctx context.Context) ([]T, error) {
 	it := c.ref.Documents(ctx)
 	defer it.Stop()
-	var out []T
+	out := []T{}
 	for {
 		doc, err := it.Next()
 		if err == iterator.Done {

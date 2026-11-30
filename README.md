@@ -14,7 +14,7 @@ The rest of the page is built the same way:
 
 Built with **Astro 5** (static output) and **TypeScript (strict)**. **Lenis** handles smooth
 scroll, and a small vanilla animation engine (~28 KB gzipped JS in total) does the rest.
-Deploys to **Vercel**.
+Deploys to **Cloudflare Workers** (static assets).
 
 ```
 pnpm install
@@ -170,17 +170,20 @@ Visual baselines are platform-specific. Record them on the CI platform (Linux) a
 
 ---
 
-## Deploy (Vercel)
+## Deploy (Cloudflare Workers)
 
-1. Push the repository to GitHub and import it in Vercel. The framework (Astro) and the
-   settings in `vercel.json` are picked up automatically.
-2. Set `SITE_URL` to the production URL (canonical links, OG image URLs, sitemap) and update
-   `public/robots.txt`.
-3. `vercel.json` sets the security headers (CSP, HSTS, `X-Content-Type-Options`,
-   `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, COOP) and a one-year immutable
-   cache for `/_astro/*`.
-4. **Optional PR previews:** add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as
-   repository secrets and `.github/workflows/preview.yml` will start deploying.
+1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository**, pick this
+   repository. Project name `myportfolio` (it must match `name` in `wrangler.jsonc`).
+2. Build command `pnpm run build`, deploy command `npx wrangler deploy`. Node comes from
+   `.node-version` (22) and pnpm from `packageManager`. `wrangler.jsonc` serves `dist/`.
+3. Build variables: `SITE_URL` = the production URL (canonical links, OG image URLs, sitemap;
+   update `public/robots.txt` to match) and, to build from the admin, `CONTENT_API_URL` = the
+   admin backend's URL (backend/README.md).
+4. `public/_headers` sets the security headers (CSP, HSTS, `X-Content-Type-Options`,
+   `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, COOP) and a one-year
+   immutable cache for `/_astro/*` and `/remote/*`.
+5. For the admin's Publish button: Worker → Settings → Builds → **Deploy Hooks** (branch
+   `main`), and give its URL to the backend as `DEPLOY_HOOK_URL`.
 
 CSP note: scripts are `'self'` only (no inline scripts or handlers). Styles allow
 `'unsafe-inline'` for Astro's small inlined stylesheets and the `<noscript>` fallback.

@@ -412,6 +412,9 @@ async function api(method, path, body) {
   if (!res.ok) throw new ApiError(res.status, data);
   return data;
 }
+/** A list from the API (always an array, even when the server sends null). */
+const getList = async (path) => (await api('GET', path)) ?? [];
+
 async function upload(file, folder) {
   const fd = new FormData();
   fd.append('file', file);
@@ -734,7 +737,7 @@ function head(title, blurb, actions = '') {
 
 async function dashboard() {
   const [companies, projects, apps, animations, publishes] = await Promise.all(
-    ['companies', 'projects', 'apps', 'animations', 'publish'].map((p) => api('GET', p)),
+    ['companies', 'projects', 'apps', 'animations', 'publish'].map((p) => getList(p)),
   );
   Object.assign(counts, {
     companies: companies.length,
@@ -779,7 +782,7 @@ const publishRow = (p) =>
 
 async function listPage(key) {
   const s = SECTIONS[key];
-  const items = await api('GET', key);
+  const items = await getList(key);
   counts[key] = items.length;
   drawNav();
   main.innerHTML =
@@ -953,7 +956,7 @@ async function profilePage() {
 }
 
 async function mediaPage() {
-  const items = await api('GET', 'media');
+  const items = await getList('media');
   items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   main.innerHTML =
     head(
@@ -1012,7 +1015,7 @@ async function mediaPage() {
 }
 
 async function publishPage() {
-  const items = await api('GET', 'publish');
+  const items = await getList('publish');
   main.innerHTML =
     head(
       'Publish',
