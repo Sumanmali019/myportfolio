@@ -15,7 +15,8 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
   build: {
-    // Small stylesheets are inlined to keep first paint fast (CSP allows inline styles, not scripts).
+    // Stylesheets are inlined so the first paint needs no extra round trip (CSP allows inline
+    // styles, not scripts).
     inlineStylesheets: 'always',
     assets: '_astro',
   },
@@ -23,8 +24,6 @@ export default defineConfig({
     build: {
       // Never inline scene SVGs or scripts as data: URIs — they must be cacheable files under /_astro.
       assetsInlineLimit: 0,
-      // The engine is one lazily imported chunk (pages/index.astro): no preload helper needed.
-      modulePreload: false,
     },
   },
 });

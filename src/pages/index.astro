@@ -121,7 +121,9 @@ const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
     <SceneText scenes={scenes} beats={beats} profile={profile} />
     <script type="application/json" id="engine-data" set:html={json} />
     <script>
-      import '../engine/index';
+      // The engine (scenes, sounds, the player) loads after the first frame is painted: the intro
+      // is already in the HTML above, so it shows at once instead of waiting for ~70 KB of script.
+      requestAnimationFrame(() => setTimeout(() => void import('../engine/index')));
     </script>
   </body>
 </html>
