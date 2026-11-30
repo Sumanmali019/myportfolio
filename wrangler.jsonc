@@ -8,6 +8,8 @@
   // Serve on https://myportfolio.sumanmali019.workers.dev (and keep it on across deploys).
   "workers_dev": true,
   "preview_urls": true,
+  // Branch builds run `wrangler preview`, which needs this block (empty: same settings as production).
+  "previews": {},
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
