@@ -9,6 +9,7 @@
  */
 import { SECONDS, shelfAt } from './pacing';
 import { profile } from './profile';
+import { remoteAppLinks, remoteProjectLogo } from './remote';
 import { allShowcase } from './showcase';
 
 export interface LiveItem {
@@ -20,6 +21,8 @@ export interface LiveItem {
   /** Button text, e.g. "Google Play ↗". */
   cta: string;
   logo?: string;
+  /** Its other links (App Store, website…) set in the admin, shown under it. */
+  more?: Array<{ label: string; href: string }>;
 }
 
 export interface LiveTray {
@@ -48,6 +51,7 @@ const appsOf = (scene: string): LiveItem[] =>
       href: a.url ?? playSearch(a.name),
       cta: !a.url || host(a.url) === 'play.google.com' ? 'Google Play ↗' : `${host(a.url)} ↗`,
       logo: allShowcase.find((s) => s.key === a.key)?.logo,
+      more: remoteAppLinks(a.key),
     }));
 
 const projectsOf = (keys: string[]): LiveItem[] =>
@@ -59,7 +63,7 @@ const projectsOf = (keys: string[]): LiveItem[] =>
       note: p.stack.slice(0, 3).join(' · '),
       href: p.url,
       cta: `${host(p.url)} ↗`,
-      logo: allShowcase.find((s) => s.key === p.key)?.logo,
+      logo: remoteProjectLogo(p.key) ?? allShowcase.find((s) => s.key === p.key)?.logo,
     }));
 
 export const liveTrays: LiveTray[] = [

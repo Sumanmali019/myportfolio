@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Portfolio Admin</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23c8674a'/><text x='16' y='22' font-size='16' text-anchor='middle' fill='%23fbf6ee' font-family='monospace'>S</text></svg>"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand__mark">S</span>
+          <div>
+            <strong>Portfolio</strong>
+            <small>Admin</small>
+          </div>
+        </div>
+        <nav id="nav" aria-label="Sections"></nav>
+        <div class="sidebar__foot">
+          <button id="publish" class="btn btn--primary btn--block" type="button">
+            Publish site
+          </button>
+          <small id="publish-note" class="muted">Rebuilds the site with your changes.</small>
+        </div>
+      </aside>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <div id="toasts" aria-live="polite"></div>
+    <dialog id="dialog"></dialog>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

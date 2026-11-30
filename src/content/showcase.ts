@@ -71,6 +71,7 @@ import github3 from '../assets/apps/cicd-github-3.webp?url';
 import githubLogo from '../assets/apps/github-logo.webp?url';
 
 import type { DiagramKind } from '../screens/scaler-diagrams';
+import remoteApps from './remote-apps.json' with { type: 'json' };
 
 export interface Showcase {
   /** Matches an app `key` in profile.ts. */
@@ -121,6 +122,25 @@ export interface Showcase {
 }
 
 /** What Suman learns first, on the same monitor, while we still see him from behind. */
+/**
+ * Apps published from the admin: each chapter's monitor entries, already in this file's shape
+ * with site paths for their images (src/content/remote-apps.json, written at build time by
+ * scripts/content/pull.mjs). `{}` when the site builds from this file alone.
+ */
+const REMOTE = remoteApps as Record<string, Showcase[] | undefined>;
+
+/**
+ * A chapter's showcase with the published apps applied. App chapters (`apps`) show exactly the
+ * published apps for the chapter, in the admin's order (edited, added, removed); other chapters
+ * (platforms, projects) keep their entries and add any published app after them.
+ */
+function withRemoteShowcase(scene: string, local: Showcase[], apps = false): Showcase[] {
+  const published = REMOTE[scene];
+  if (!published) return local;
+  const merged = published.map((s) => ({ ...local.find((l) => l.key === s.key), ...s }));
+  return apps ? merged : [...local, ...merged.filter((s) => !local.some((l) => l.key === s.key))];
+}
+
 export interface Lesson {
   topic: string;
   color: string;
@@ -311,96 +331,104 @@ export const scalerModules: ScalerModule[] = [
   },
 ];
 
-export const showcase: Showcase[] = [
-  {
-    key: 'ten90',
-    name: 'Tan90',
-    logo: ten90Logo,
-    about:
-      'An exam app for teachers: set the answer key, print OMR bubble sheets, scan the students’ sheets with the phone camera and get graded reports in seconds.',
-    stack: ['Flutter', 'Dart', 'OMR scanning', 'PDF export'],
-    shots: [ten901, ten902, ten903, ten904],
-    captions: [
-      'Exam list with sync and visibility status',
-      'Answer key setup with MCQ and true/false',
-      'Scan answer sheets to generate a report',
-      'OMR bubble sheet preview and PDF export',
-    ],
-    accent: '#8f7ad6',
-    store: { title: 'Tan-ninety Scanner', publisher: 'Ekodroid labs', downloads: '500+' },
-  },
-  {
-    key: 'qomix',
-    name: 'QOMIX',
-    logo: qomixLogo,
-    about:
-      'A comic-reading app from Auteur with an all-star line-up of creators. At Cloudcraftz, I wrote its system-integration and performance test suites in Flutter, keeping the feed and reader fast and stable.',
-    stack: ['Flutter', 'Dart', 'Integration tests', 'Performance tests'],
-    shots: [qomix1, qomix2, qomix3, qomix4],
-    captions: [
-      'Splash screen featuring illustrated comic creators',
-      'Reading a nonfiction comic story',
-      'Grid of free comics filtered by category',
-      'Home feed with featured comics carousel',
-    ],
-    accent: '#f2b84b',
-    store: {
-      title: 'QOMIX',
-      publisher: 'Auteur Pte. Ltd.',
-      downloads: '10K+',
-      rating: '4.3★',
-      reviews: '53 reviews',
+export const showcase: Showcase[] = withRemoteShowcase(
+  '03-kolkata',
+  [
+    {
+      key: 'ten90',
+      name: 'Tan90',
+      logo: ten90Logo,
+      about:
+        'An exam app for teachers: set the answer key, print OMR bubble sheets, scan the students’ sheets with the phone camera and get graded reports in seconds.',
+      stack: ['Flutter', 'Dart', 'OMR scanning', 'PDF export'],
+      shots: [ten901, ten902, ten903, ten904],
+      captions: [
+        'Exam list with sync and visibility status',
+        'Answer key setup with MCQ and true/false',
+        'Scan answer sheets to generate a report',
+        'OMR bubble sheet preview and PDF export',
+      ],
+      accent: '#8f7ad6',
+      store: { title: 'Tan-ninety Scanner', publisher: 'Ekodroid labs', downloads: '500+' },
     },
-  },
-];
+    {
+      key: 'qomix',
+      name: 'QOMIX',
+      logo: qomixLogo,
+      about:
+        'A comic-reading app from Auteur with an all-star line-up of creators. At Cloudcraftz, I wrote its system-integration and performance test suites in Flutter, keeping the feed and reader fast and stable.',
+      stack: ['Flutter', 'Dart', 'Integration tests', 'Performance tests'],
+      shots: [qomix1, qomix2, qomix3, qomix4],
+      captions: [
+        'Splash screen featuring illustrated comic creators',
+        'Reading a nonfiction comic story',
+        'Grid of free comics filtered by category',
+        'Home feed with featured comics carousel',
+      ],
+      accent: '#f2b84b',
+      store: {
+        title: 'QOMIX',
+        publisher: 'Auteur Pte. Ltd.',
+        downloads: '10K+',
+        rating: '4.3★',
+        reviews: '53 reviews',
+      },
+    },
+  ],
+  true,
+);
 
 /** Chapter 05: what Suman ships at BeWorld, built on the monitor after the CI/CD pipeline. */
-export const beworldShowcase: Showcase[] = [
-  {
-    key: 'cadgk',
-    name: 'Current Affairs',
-    logo: cadgkLogo,
-    about:
-      'A daily current-affairs and GK app for exam aspirants, with 50K+ downloads: news tagged by exam, revision capsules and practice quizzes, in English and Hindi.',
-    stack: ['Flutter', 'Dart', 'REST APIs', 'Localisation'],
-    shots: [cadgk1, cadgk2, cadgk3, cadgk4],
-    captions: [
-      'Daily current affairs tagged by exam',
-      'Full news story in scroll reading mode',
-      'Revision timeline and monthly capsules',
-      'Practice dashboard with quizzes, in Hindi',
-    ],
-    accent: '#e07b26',
-    store: {
-      title: 'Current Affairs Daily GK',
-      publisher: 'BeWorld Webservice PVT LTD.',
-      downloads: '50K+',
+export const beworldShowcase: Showcase[] = withRemoteShowcase(
+  '05-hyderabad',
+  [
+    {
+      key: 'cadgk',
+      name: 'Current Affairs',
+      logo: cadgkLogo,
+      about:
+        'A daily current-affairs and GK app for exam aspirants, with 50K+ downloads: news tagged by exam, revision capsules and practice quizzes, in English and Hindi.',
+      stack: ['Flutter', 'Dart', 'REST APIs', 'Localisation'],
+      shots: [cadgk1, cadgk2, cadgk3, cadgk4],
+      captions: [
+        'Daily current affairs tagged by exam',
+        'Full news story in scroll reading mode',
+        'Revision timeline and monthly capsules',
+        'Practice dashboard with quizzes, in Hindi',
+      ],
+      accent: '#e07b26',
+      store: {
+        title: 'Current Affairs Daily GK',
+        publisher: 'BeWorld Webservice PVT LTD.',
+        downloads: '50K+',
+      },
     },
-  },
-  {
-    key: 'beworld',
-    name: 'BeWorld',
-    logo: beworldLogo,
-    about:
-      'A Bengali social hub with 500K+ downloads: a social feed plus mini apps for news (Khobor), games and an AI assistant. I built features in Flutter and set up Codemagic CI/CD to both stores.',
-    stack: ['Flutter', 'Riverpod', 'Codemagic CI/CD', 'Firebase'],
-    shots: [beworld1, beworld2, beworld3, beworld4],
-    captions: [
-      'Social feed with links to mini apps',
-      'Khobor news feed by category',
-      'Games hub with search and genre filters',
-      'Ask Anything AI assistant intro',
-    ],
-    accent: '#6366f1',
-    store: {
-      title: 'BeWorld : Bengali Social Hub',
-      publisher: 'BeWorld Webservice PVT LTD.',
-      downloads: '500K+',
-      rating: '3.0★',
-      reviews: '414 reviews',
+    {
+      key: 'beworld',
+      name: 'BeWorld',
+      logo: beworldLogo,
+      about:
+        'A Bengali social hub with 500K+ downloads: a social feed plus mini apps for news (Khobor), games and an AI assistant. I built features in Flutter and set up Codemagic CI/CD to both stores.',
+      stack: ['Flutter', 'Riverpod', 'Codemagic CI/CD', 'Firebase'],
+      shots: [beworld1, beworld2, beworld3, beworld4],
+      captions: [
+        'Social feed with links to mini apps',
+        'Khobor news feed by category',
+        'Games hub with search and genre filters',
+        'Ask Anything AI assistant intro',
+      ],
+      accent: '#6366f1',
+      store: {
+        title: 'BeWorld : Bengali Social Hub',
+        publisher: 'BeWorld Webservice PVT LTD.',
+        downloads: '500K+',
+        rating: '3.0★',
+        reviews: '414 reviews',
+      },
     },
-  },
-];
+  ],
+  true,
+);
 
 /**
  * Chapter 09b: what Suman ships at Neura Dynamics as Tech Lead — two Flutter apps on the Play
@@ -408,71 +436,75 @@ export const beworldShowcase: Showcase[] = [
  * Python backend, Docker). (MeritHyre's Twilio A2P 10DLC onboarding follows on the same
  * monitor: screens/twilio-10dlc.ts.)
  */
-export const neuraShowcase: Showcase[] = [
-  {
-    key: 'klass-online',
-    name: 'Klass Online',
-    logo: klassLogo,
-    about:
-      'An app to learn or teach any skill live, built for a client in Qatar. As Tech Lead, I shipped the Flutter app, the FastAPI booking backend and its Docker setup.',
-    stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'Docker'],
-    shots: [klass1, klass2, klass3, klass4],
-    captions: [
-      'Home with instructor search and sessions',
-      'Creative skill categories and top instructors',
-      'Choose to sign up as teacher or learner',
-      'Weekly calendar of booked sessions',
-    ],
-    accent: '#2f6bff',
-    store: { title: 'Klass Online', publisher: 'Klass Online LLC', downloads: '100+' },
-  },
-  {
-    key: 'ayantra',
-    name: 'Ayantra',
-    logo: ayantraLogo,
-    about:
-      'A calmer way to navigate life: AI reflections on your situations, the phases you go through and the people in them, with end-to-end encrypted conversations.',
-    stack: ['Flutter', 'FastAPI', 'LLMs', 'E2E encryption', 'Docker'],
-    shots: [ayantra1, ayantra2, ayantra3, ayantra4],
-    captions: [
-      'Add a person to see their influence',
-      'AI reflection on a personal situation',
-      'Life phase view with saved reflections',
-      'End-to-end encrypted conversations',
-    ],
-    accent: '#a0663f',
-    store: { title: 'Ayantra', publisher: 'AyantraPath Private Limited', downloads: '50+' },
-  },
-  {
-    key: 'docpharma',
-    name: 'DocPharma',
-    logo: docpharmaLogo,
-    about:
-      'India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.',
-    stack: ['Next.js', 'React', 'FastAPI', 'Docker'],
-    shots: [docpharma1, docpharma2, docpharma3, docpharma4],
-    captions: [
-      'Landing hero for 30-minute medicine delivery',
-      'Five-step fulfilment platform overview',
-      'Healthcare brands that trust DocPharma',
-      'Key delivery stats and partner integrations',
-    ],
-    accent: '#1e88c7',
-    site: { url: 'docpharma.in', title: 'DocPharma — Healthcare quick commerce' },
-  },
-  {
-    key: 'merithyre',
-    name: 'MeritHyre',
-    logo: merithyreLogo,
-    about:
-      'AI-led interviews and a recruiting assistant: campaigns, candidate scores and an LLM interview agent, with Twilio SMS (A2P 10DLC) to reach candidates.',
-    stack: ['Next.js', 'Python', 'LLMs', 'Twilio', 'Redis'],
-    shots: [merithyre1, merithyre2],
-    captions: ['Hiring dashboard with campaigns and scores', 'AI recruiting assistant chat'],
-    accent: '#7c4dff',
-    site: { url: 'merithyre.ai', title: 'MeritHyre — AI interviews' },
-  },
-];
+export const neuraShowcase: Showcase[] = withRemoteShowcase(
+  '09-neura-apps',
+  [
+    {
+      key: 'klass-online',
+      name: 'Klass Online',
+      logo: klassLogo,
+      about:
+        'An app to learn or teach any skill live, built for a client in Qatar. As Tech Lead, I shipped the Flutter app, the FastAPI booking backend and its Docker setup.',
+      stack: ['Flutter', 'FastAPI', 'PostgreSQL', 'Docker'],
+      shots: [klass1, klass2, klass3, klass4],
+      captions: [
+        'Home with instructor search and sessions',
+        'Creative skill categories and top instructors',
+        'Choose to sign up as teacher or learner',
+        'Weekly calendar of booked sessions',
+      ],
+      accent: '#2f6bff',
+      store: { title: 'Klass Online', publisher: 'Klass Online LLC', downloads: '100+' },
+    },
+    {
+      key: 'ayantra',
+      name: 'Ayantra',
+      logo: ayantraLogo,
+      about:
+        'A calmer way to navigate life: AI reflections on your situations, the phases you go through and the people in them, with end-to-end encrypted conversations.',
+      stack: ['Flutter', 'FastAPI', 'LLMs', 'E2E encryption', 'Docker'],
+      shots: [ayantra1, ayantra2, ayantra3, ayantra4],
+      captions: [
+        'Add a person to see their influence',
+        'AI reflection on a personal situation',
+        'Life phase view with saved reflections',
+        'End-to-end encrypted conversations',
+      ],
+      accent: '#a0663f',
+      store: { title: 'Ayantra', publisher: 'AyantraPath Private Limited', downloads: '50+' },
+    },
+    {
+      key: 'docpharma',
+      name: 'DocPharma',
+      logo: docpharmaLogo,
+      about:
+        'India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.',
+      stack: ['Next.js', 'React', 'FastAPI', 'Docker'],
+      shots: [docpharma1, docpharma2, docpharma3, docpharma4],
+      captions: [
+        'Landing hero for 30-minute medicine delivery',
+        'Five-step fulfilment platform overview',
+        'Healthcare brands that trust DocPharma',
+        'Key delivery stats and partner integrations',
+      ],
+      accent: '#1e88c7',
+      site: { url: 'docpharma.in', title: 'DocPharma — Healthcare quick commerce' },
+    },
+    {
+      key: 'merithyre',
+      name: 'MeritHyre',
+      logo: merithyreLogo,
+      about:
+        'AI-led interviews and a recruiting assistant: campaigns, candidate scores and an LLM interview agent, with Twilio SMS (A2P 10DLC) to reach candidates.',
+      stack: ['Next.js', 'Python', 'LLMs', 'Twilio', 'Redis'],
+      shots: [merithyre1, merithyre2],
+      captions: ['Hiring dashboard with campaigns and scores', 'AI recruiting assistant chat'],
+      accent: '#7c4dff',
+      site: { url: 'merithyre.ai', title: 'MeritHyre — AI interviews' },
+    },
+  ],
+  true,
+);
 
 /**
  * Chapter 09a, cloud engineering & CI/CD, before the Neura Dynamics work. Two halves, four
@@ -482,7 +514,7 @@ export const neuraShowcase: Showcase[] = [
  * with anything private (accounts, tenant, subscription and resource ids, hostnames, teammates'
  * names, ticket titles) painted out of the Azure ones before they were added to src/assets/apps/.
  */
-export const ciCdShowcase: Showcase[] = [
+export const ciCdShowcase: Showcase[] = withRemoteShowcase('09-cicd', [
   {
     key: 'azure',
     name: 'Azure',
@@ -585,14 +617,14 @@ export const ciCdShowcase: Showcase[] = [
       },
     },
   },
-];
+]);
 
 /** Every app with a logo and screens, for lookups by `key`. */
 /**
  * Personal work, each a chapter of its own (11a, 11b): The Quiet Shelf, a reading (and
  * watching) community; Khyaati Prakashan, a publisher's book marketplace with Razorpay checkout.
  */
-export const quietShelfShowcase: Showcase[] = [
+export const quietShelfShowcase: Showcase[] = withRemoteShowcase('11-quiet-shelf', [
   {
     key: 'quiet-shelf',
     name: 'The Quiet Shelf',
@@ -611,9 +643,9 @@ export const quietShelfShowcase: Showcase[] = [
     accent: '#c9a27a',
     site: { url: 'thequietshelf.art', title: 'The Quiet Shelf' },
   },
-];
+]);
 
-export const khyaatiShowcase: Showcase[] = [
+export const khyaatiShowcase: Showcase[] = withRemoteShowcase('11-khyaati', [
   {
     key: 'khyaati',
     name: 'Khyaati Prakashan',
@@ -631,7 +663,7 @@ export const khyaatiShowcase: Showcase[] = [
     accent: '#3b82f6',
     site: { url: 'khyaatiprakashan.store', title: 'Khyaati Prakashan' },
   },
-];
+]);
 
 export const allShowcase: Showcase[] = [
   ...showcase,
