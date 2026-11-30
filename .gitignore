@@ -21,3 +21,6 @@ backend/bin/
 # Firebase service-account keys: secrets, never commit
 *firebase-adminsdk*.json
 service-account*.json
+
+# Cloudflare Wrangler local state
+.wrangler/
