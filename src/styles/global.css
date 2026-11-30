@@ -66,9 +66,15 @@ button {
   pointer-events: none;
 }
 
-.stage {
+/* On :root, not .stage: the player, shelves and buttons outside the stage sit on the same frame,
+   and before the engine measures it (--frame-l/r/b) they must already be where it will put them,
+   or they jump at boot (layout shift). */
+:root {
   --frame-pad: clamp(12px, 3vmin, 36px);
   --frame-radius: 18px;
+}
+
+.stage {
   position: fixed;
   inset: 0;
   z-index: var(--z-stage);

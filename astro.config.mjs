@@ -15,8 +15,9 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
   build: {
-    // Small stylesheets are inlined to keep first paint fast (CSP allows inline styles, not scripts).
-    inlineStylesheets: 'auto',
+    // Stylesheets are inlined so the first paint needs no extra round trip (CSP allows inline
+    // styles, not scripts).
+    inlineStylesheets: 'always',
     assets: '_astro',
   },
   vite: {

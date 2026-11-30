@@ -133,9 +133,9 @@ function firstInput(): Promise<void> {
  */
 function bakeHallLater(svg: SVGSVGElement): void {
   const idle = (fn: () => void) =>
-    'requestIdleCallback' in window
-      ? window.requestIdleCallback(fn, { timeout: 1500 })
-      : window.setTimeout(fn, 200);
+    typeof requestIdleCallback === 'function'
+      ? requestIdleCallback(fn, { timeout: 1500 })
+      : setTimeout(fn, 200);
   void firstInput().then(() =>
     idle(() => {
       // Evicted (or remounted with a fresh copy) meanwhile: that copy does its own bake.

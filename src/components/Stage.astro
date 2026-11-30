@@ -7,6 +7,8 @@
 import introDesktop from '../assets/scenes/desktop/00-intro.svg?raw';
 import introMobile from '../assets/scenes/mobile/00-intro.svg?raw';
 import mouseCard from '../assets/lottie/mouse-top-view.svg?raw';
+// Parts come pre-wrapped so the engine moves nothing in the first paint (transitions/prewrap.ts).
+import { prewrapParts } from '../transitions/prewrap';
 
 interface Props {
   screens: number;
@@ -16,8 +18,8 @@ const { screens } = Astro.props;
 ---
 
 <div class="stage" id="stage" aria-hidden="true">
-  <div class="scene is-on" data-intro="desktop" set:html={introDesktop} />
-  <div class="scene is-on" data-intro="mobile" set:html={introMobile} />
+  <div class="scene is-on" data-intro="desktop" set:html={prewrapParts(introDesktop)} />
+  <div class="scene is-on" data-intro="mobile" set:html={prewrapParts(introMobile)} />
 </div>
 
 <!-- Suman's hand on the mouse, shown as each on-screen click happens (engine/mouse.ts). -->
