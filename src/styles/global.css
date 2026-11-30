@@ -285,14 +285,19 @@ button {
   transform: translateY(-1px);
 }
 /* Auto-play is the default: it is filled, and its bar empties as the 10 seconds run out. */
+/* Colours keep 4.5:1 contrast for its label and hint (WCAG AA). */
 .start-choice__btn--auto {
-  border-color: #ff5a4f;
-  background: #ff5a4f;
+  border-color: #c42e24;
+  background: #c42e24;
   color: #ffffff;
+}
+.start-choice__btn--auto .start-choice__hint {
+  color: #ffe4e1;
+  opacity: 1;
 }
 .start-choice__btn--auto:hover,
 .start-choice__btn--auto:focus-visible {
-  background: #ff6f65;
+  background: #d93a30;
   border-color: #ffffff;
 }
 .start-choice__timer {
@@ -1324,7 +1329,7 @@ button.scene-link {
   transform: translateY(-2px);
 }
 .cv-open strong {
-  color: #c8674a;
+  color: #a4513a;
 }
 html:not([data-scene='00-intro']) .cv-open {
   display: none;

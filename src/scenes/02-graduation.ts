@@ -14,7 +14,8 @@
  * to the browser (`graduation-cap-toss.motion.json`, written by `pnpm art`).
  * The hall is drawn softly blurred so Suman stays in focus. A live blur under a moving, zooming
  * camera is redrawn every frame (the toss stuttered), so once the scene is on the page the
- * blurred hall is baked into one picture (bakeHall) and the camera only moves that picture.
+ * blurred hall is baked into one picture (bakeHall) and the camera only moves that picture,
+ * after the visitor's first input so the page load stays light (bakeHallLater).
  */
 import type { SceneModule } from '../engine/types';
 import { clamp, easeOut, lerp, progress } from '../lib/math';
@@ -110,6 +111,39 @@ function bakeHall(svg: SVGSVGElement): void {
   img.src = URL.createObjectURL(new Blob([src], { type: 'image/svg+xml' }));
 }
 
+let engaged: Promise<void> | null = null;
+/** Resolves on the visitor's first input (a tap, a key, a scroll — auto-play scrolls too). */
+function firstInput(): Promise<void> {
+  engaged ??= new Promise((resolve) => {
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
+    const done = () => {
+      for (const e of events) window.removeEventListener(e, done, true);
+      resolve();
+    };
+    for (const e of events) window.addEventListener(e, done, { capture: true, passive: true });
+  });
+  return engaged;
+}
+
+/**
+ * Baking is one long main-thread task (reading back and encoding a ~3000px canvas: about a
+ * second on a throttled phone without a GPU), so it stays off the page load: it waits for the
+ * visitor's first input and then an idle moment. Two screens come before the toss; until the
+ * swap, the hall keeps its live blur.
+ */
+function bakeHallLater(svg: SVGSVGElement): void {
+  const idle = (fn: () => void) =>
+    'requestIdleCallback' in window
+      ? window.requestIdleCallback(fn, { timeout: 1500 })
+      : window.setTimeout(fn, 200);
+  void firstInput().then(() =>
+    idle(() => {
+      // Evicted (or remounted with a fresh copy) meanwhile: that copy does its own bake.
+      if (svg.isConnected) bakeHall(svg);
+    }),
+  );
+}
+
 const scene: SceneModule = {
   id: '02-graduation',
   prepare(svg, { data }) {
@@ -126,7 +160,7 @@ const scene: SceneModule = {
     tossSky = qs(svg, '[data-toss-sky]');
     letter = qs(svg, '[data-letter]');
     sign = qs<SVGPathElement>(svg, '[data-sign]');
-    bakeHall(svg);
+    bakeHallLater(svg);
 
     // The letter's words come from the first job in profile.ts (Cloudcraftz) — no date on it.
     const body = qs(svg, '[data-letter-body]');
