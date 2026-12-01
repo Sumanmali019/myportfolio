@@ -4,7 +4,12 @@ import type { Resume } from './api';
 /** Link markup removed: "[QOMIX](https://…)" → "QOMIX". */
 export const plain = (s: string) => s.replace(/\[([^[\]]+)\]\(([^()\s]+)\)/g, '$1');
 
-const words = (s: string) => new Set(plain(s).toLowerCase().match(/[a-z0-9%+#.]+/g) ?? []);
+const words = (s: string) =>
+  new Set(
+    plain(s)
+      .toLowerCase()
+      .match(/[a-z0-9%+#.]+/g) ?? [],
+  );
 
 function similarity(a: string, b: string) {
   const A = words(a);
@@ -77,7 +82,9 @@ export function diffResume(base: Resume, next: Resume): ResumeDiff {
     plain(a ?? '').trim() !== plain(b ?? '').trim() ? { was: a, now: b } : undefined;
 
   const baseSkills = (base.skills ?? []).flatMap((g) => g.items);
-  const nextSkills = new Set((next.skills ?? []).flatMap((g) => g.items.map((s) => s.toLowerCase())));
+  const nextSkills = new Set(
+    (next.skills ?? []).flatMap((g) => g.items.map((s) => s.toLowerCase())),
+  );
   const skills = {
     kept: baseSkills.filter((s) => nextSkills.has(s.toLowerCase())),
     removed: baseSkills.filter((s) => !nextSkills.has(s.toLowerCase())),
@@ -85,8 +92,14 @@ export function diffResume(base: Resume, next: Resume): ResumeDiff {
   };
 
   const experience = (next.experience ?? []).map((e, i) => {
-    const b = base.experience?.find((x) => x.title === e.title && x.company === e.company) ?? base.experience?.[i];
-    return { title: e.title, subtitle: `${e.company} · ${e.period}`, diff: diffLines(b?.points ?? [], e.points ?? []) };
+    const b =
+      base.experience?.find((x) => x.title === e.title && x.company === e.company) ??
+      base.experience?.[i];
+    return {
+      title: e.title,
+      subtitle: `${e.company} · ${e.period}`,
+      diff: diffLines(b?.points ?? [], e.points ?? []),
+    };
   });
   const projects = (next.projects ?? []).map((p) => {
     const b = base.projects?.find((x) => x.name === p.name);
@@ -97,7 +110,11 @@ export function diffResume(base: Resume, next: Resume): ResumeDiff {
 
   const headline = changedText(base.headline, next.headline);
   const summary = changedText(base.summary, next.summary);
-  const count = (bs: Block[]) => bs.reduce((n, b) => n + b.diff.lines.filter((l) => l.kind !== 'same').length + b.diff.removed.length, 0);
+  const count = (bs: Block[]) =>
+    bs.reduce(
+      (n, b) => n + b.diff.lines.filter((l) => l.kind !== 'same').length + b.diff.removed.length,
+      0,
+    );
   return {
     headline,
     summary,

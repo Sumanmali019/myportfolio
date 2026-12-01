@@ -27,9 +27,22 @@ interface FrameProps {
   children: ReactNode;
 }
 
-export function Field({ label, shows, action, hint, error, optional, wide, htmlFor, children }: FrameProps) {
+export function Field({
+  label,
+  shows,
+  action,
+  hint,
+  error,
+  optional,
+  wide,
+  htmlFor,
+  children,
+}: FrameProps) {
   return (
-    <div className={cn('flex min-w-0 flex-col gap-2', wide && 'sm:col-span-2')} data-invalid={!!error || undefined}>
+    <div
+      className={cn('flex min-w-0 flex-col gap-2', wide && 'sm:col-span-2')}
+      data-invalid={!!error || undefined}
+    >
       <div className="flex min-h-6 items-center justify-between gap-2">
         <Label htmlFor={htmlFor} className={cn(error && 'text-destructive')}>
           {label}
@@ -50,7 +63,14 @@ export function Field({ label, shows, action, hint, error, optional, wide, htmlF
 
 type Common = Omit<FrameProps, 'children' | 'htmlFor' | 'error'> & { d: Draft<any>; path: string };
 
-export function TextField({ d, path, type = 'text', placeholder, readOnly, ...frame }: Common & { type?: string; placeholder?: string; readOnly?: boolean }) {
+export function TextField({
+  d,
+  path,
+  type = 'text',
+  placeholder,
+  readOnly,
+  ...frame
+}: Common & { type?: string; placeholder?: string; readOnly?: boolean }) {
   const id = useId();
   const err = d.error(path);
   return (
@@ -69,7 +89,13 @@ export function TextField({ d, path, type = 'text', placeholder, readOnly, ...fr
   );
 }
 
-export function TextAreaField({ d, path, rows = 3, placeholder, ...frame }: Common & { rows?: number; placeholder?: string }) {
+export function TextAreaField({
+  d,
+  path,
+  rows = 3,
+  placeholder,
+  ...frame
+}: Common & { rows?: number; placeholder?: string }) {
   const id = useId();
   const err = d.error(path);
   const v = (d.get<string>(path) ?? '') as string;
@@ -87,7 +113,14 @@ export function TextAreaField({ d, path, rows = 3, placeholder, ...frame }: Comm
   );
 }
 
-export function NumberField({ d, path, nullable, step = 1, placeholder, ...frame }: Common & { nullable?: boolean; step?: number; placeholder?: string }) {
+export function NumberField({
+  d,
+  path,
+  nullable,
+  step = 1,
+  placeholder,
+  ...frame
+}: Common & { nullable?: boolean; step?: number; placeholder?: string }) {
   const id = useId();
   const err = d.error(path);
   const v = d.get<number | null>(path);
@@ -102,7 +135,9 @@ export function NumberField({ d, path, nullable, step = 1, placeholder, ...frame
         value={v ?? ''}
         placeholder={placeholder}
         aria-invalid={!!err}
-        onChange={(e) => d.set(path, e.target.value === '' ? (nullable ? null : 0) : Number(e.target.value))}
+        onChange={(e) =>
+          d.set(path, e.target.value === '' ? (nullable ? null : 0) : Number(e.target.value))
+        }
       />
     </Field>
   );
@@ -111,7 +146,12 @@ export function NumberField({ d, path, nullable, step = 1, placeholder, ...frame
 /* ------------------------------------------------------------------ tags */
 
 /** A list of short strings, edited as chips: type and press Enter (or paste a comma list). */
-export function TagsField({ d, path, placeholder = 'Type and press Enter', ...frame }: Common & { placeholder?: string }) {
+export function TagsField({
+  d,
+  path,
+  placeholder = 'Type and press Enter',
+  ...frame
+}: Common & { placeholder?: string }) {
   const id = useId();
   const err = d.error(path);
   const items = (d.get<string[]>(path) ?? []) as string[];
@@ -139,7 +179,12 @@ export function TagsField({ d, path, placeholder = 'Type and press Enter', ...fr
               type="button"
               className="rounded-sm p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
               aria-label={`Remove ${t}`}
-              onClick={() => d.set(path, items.filter((_, j) => j !== i))}
+              onClick={() =>
+                d.set(
+                  path,
+                  items.filter((_, j) => j !== i),
+                )
+              }
             >
               <X className="size-3" />
             </button>
@@ -150,7 +195,9 @@ export function TagsField({ d, path, placeholder = 'Type and press Enter', ...fr
           value={text}
           placeholder={items.length ? '' : placeholder}
           className="min-w-24 flex-1 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
-          onChange={(e) => (e.target.value.includes(',') ? add(e.target.value) : setText(e.target.value))}
+          onChange={(e) =>
+            e.target.value.includes(',') ? add(e.target.value) : setText(e.target.value)
+          }
           onBlur={() => text.trim() && add(text)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -180,7 +227,13 @@ export function MediaField({
   const v = (d.get<string>(path) ?? '') as string;
   return (
     <Field {...frame} error={err}>
-      <MediaPicker value={v} onChange={(nv) => d.set(path, nv)} folder={folder} accept={accept} invalid={!!err} />
+      <MediaPicker
+        value={v}
+        onChange={(nv) => d.set(path, nv)}
+        folder={folder}
+        accept={accept}
+        invalid={!!err}
+      />
     </Field>
   );
 }
@@ -241,7 +294,12 @@ export function MediaPicker({
         )}
       >
         {image ? (
-          <img src={previewSrc(value)} alt="" className="size-full object-contain" onError={() => setBroken(true)} />
+          <img
+            src={previewSrc(value)}
+            alt=""
+            className="size-full object-contain"
+            onError={() => setBroken(true)}
+          />
         ) : value ? (
           <FileText className="size-6 text-muted-foreground" />
         ) : (
@@ -262,11 +320,21 @@ export function MediaPicker({
           />
         ) : (
           <p className="truncate text-xs text-muted-foreground" title={value}>
-            {value ? (isBundled(value) ? 'Bundled with the site' : value.split('/').pop()) : 'Drop a file here, or upload one'}
+            {value
+              ? isBundled(value)
+                ? 'Bundled with the site'
+                : value.split('/').pop()
+              : 'Drop a file here, or upload one'}
           </p>
         )}
         <div className="flex flex-wrap gap-1.5">
-          <Button type="button" size="sm" variant="secondary" disabled={busy} onClick={() => input.current?.click()}>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+          >
             {busy ? <Loader2 className="animate-spin" /> : <Upload />}
             {busy ? 'Uploading…' : value ? 'Replace' : 'Upload'}
           </Button>
@@ -274,13 +342,25 @@ export function MediaPicker({
             <Link2 /> URL
           </Button>
           {value && (
-            <Button type="button" size="sm" variant="ghost" className="text-muted-foreground" onClick={() => onChange('')}>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="text-muted-foreground"
+              onClick={() => onChange('')}
+            >
               <X /> Clear
             </Button>
           )}
         </div>
       </div>
-      <input ref={input} type="file" hidden accept={accept} onChange={(e) => pick(e.target.files?.[0])} />
+      <input
+        ref={input}
+        type="file"
+        hidden
+        accept={accept}
+        onChange={(e) => pick(e.target.files?.[0])}
+      />
     </div>
   );
 }
@@ -306,7 +386,13 @@ export function ColorField({ d, path, ...frame }: Common) {
             aria-label={frame.label}
           />
         </label>
-        <Input id={id} value={v} className="font-mono" aria-invalid={!!err} onChange={(e) => d.set(path, e.target.value)} />
+        <Input
+          id={id}
+          value={v}
+          className="font-mono"
+          aria-invalid={!!err}
+          onChange={(e) => d.set(path, e.target.value)}
+        />
       </div>
     </Field>
   );
@@ -316,7 +402,13 @@ export function ColorField({ d, path, ...frame }: Common) {
 
 export function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <Button type="button" variant="outline" size="sm" className="self-start border-dashed" onClick={onClick}>
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="self-start border-dashed"
+      onClick={onClick}
+    >
       <Plus /> {children}
     </Button>
   );

@@ -39,11 +39,22 @@ function ProfileForm({ initial }: { initial: Profile }) {
         title="Profile"
         description="Who you are, as the site and Google present you. Each field says where visitors see it — hover a label for details. Your CV itself is edited in the CV builder."
       />
-      <DraftForm d={d} save={(v) => api<Profile>('PUT', 'profile', tidy(v))} saveLabel="Save profile">
+      <DraftForm
+        d={d}
+        save={(v) => api<Profile>('PUT', 'profile', tidy(v))}
+        saveLabel="Save profile"
+      >
         <Section title="About you">
           <TextField d={d} path="name" label="Full name" shows={['tab', 'google']} />
           <TextField d={d} path="city" label="City" shows={['google']} />
-          <TextField d={d} path="headline" label="Headline" shows={['google']} wide placeholder="e.g. Tech Lead building mobile & web products" />
+          <TextField
+            d={d}
+            path="headline"
+            label="Headline"
+            shows={['google']}
+            wide
+            placeholder="e.g. Tech Lead building mobile & web products"
+          />
           <TextAreaField
             d={d}
             path="intro"
@@ -51,7 +62,19 @@ function ProfileForm({ initial }: { initial: Profile }) {
             shows={['google']}
             rows={2}
             hint="One or two sentences."
-            action={<AiTextButton d={d} path="intro" kind="profile-intro" context={() => ({ name: d.value.name, headline: d.value.headline, city: d.value.city, about: d.value.about })} />}
+            action={
+              <AiTextButton
+                d={d}
+                path="intro"
+                kind="profile-intro"
+                context={() => ({
+                  name: d.value.name,
+                  headline: d.value.headline,
+                  city: d.value.city,
+                  about: d.value.about,
+                })}
+              />
+            }
           />
           <TextAreaField
             d={d}
@@ -69,7 +92,9 @@ function ProfileForm({ initial }: { initial: Profile }) {
                   headline: d.value.headline,
                   city: d.value.city,
                   intro: d.value.intro,
-                  education: (d.value.education ?? []).map((e) => `${e.course}, ${e.school}`).join('; '),
+                  education: (d.value.education ?? [])
+                    .map((e) => `${e.course}, ${e.school}`)
+                    .join('; '),
                 })}
               />
             }
@@ -78,8 +103,22 @@ function ProfileForm({ initial }: { initial: Profile }) {
 
         <Section title="Contact" description="Your contact rows at the end of the journey.">
           <TextField d={d} path="contact.email" type="email" label="Email" shows={['departures']} />
-          <TextField d={d} path="contact.linkedin" type="url" label="LinkedIn" shows={['departures', 'google']} placeholder="https://www.linkedin.com/in/…" />
-          <TextField d={d} path="contact.github" type="url" label="GitHub" shows={['departures', 'google']} placeholder="https://github.com/…" />
+          <TextField
+            d={d}
+            path="contact.linkedin"
+            type="url"
+            label="LinkedIn"
+            shows={['departures', 'google']}
+            placeholder="https://www.linkedin.com/in/…"
+          />
+          <TextField
+            d={d}
+            path="contact.github"
+            type="url"
+            label="GitHub"
+            shows={['departures', 'google']}
+            placeholder="https://github.com/…"
+          />
           <MediaField
             d={d}
             path="contact.resume"
@@ -91,7 +130,11 @@ function ProfileForm({ initial }: { initial: Profile }) {
           />
         </Section>
 
-        <Section title="Education" description="Each school with its course and years." shows={['cvMore', 'google']}>
+        <Section
+          title="Education"
+          description="Each school with its course and years."
+          shows={['cvMore', 'google']}
+        >
           <div className="flex flex-col gap-3 sm:col-span-2">
             {education.map((_, i) => (
               <div key={i} className="flex gap-3 rounded-lg border bg-muted/30 p-4">
@@ -103,7 +146,12 @@ function ProfileForm({ initial }: { initial: Profile }) {
                   <div className="sm:col-span-2">
                     <TextField d={d} path={`education.${i}.course`} label="Course" />
                   </div>
-                  <TextField d={d} path={`education.${i}.period`} label="Years" placeholder="2017 – 2021" />
+                  <TextField
+                    d={d}
+                    path={`education.${i}.period`}
+                    label="Years"
+                    placeholder="2017 – 2021"
+                  />
                 </div>
                 <Button
                   type="button"
@@ -117,7 +165,11 @@ function ProfileForm({ initial }: { initial: Profile }) {
                 </Button>
               </div>
             ))}
-            <AddButton onClick={() => setEducation([...education, { school: '', course: '', period: '', short: '' }])}>
+            <AddButton
+              onClick={() =>
+                setEducation([...education, { school: '', course: '', period: '', short: '' }])
+              }
+            >
               Add school
             </AddButton>
           </div>

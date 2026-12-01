@@ -4,13 +4,20 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Confirm, PageError, PageHeader, PageLoading } from '@/components/page';
 import { api, errorMessage, getList, type Animation } from '@/lib/api';
 import { chapterLabel } from '@/lib/content';
 import { useLoad } from '@/lib/hooks';
 
-const seconds = (a: Animation) => (a.info ? Math.round(((a.info.op - a.info.ip) / a.info.fr) * 10) / 10 : null);
+const seconds = (a: Animation) =>
+  a.info ? Math.round(((a.info.op - a.info.ip) / a.info.fr) * 10) / 10 : null;
 
 /**
  * Only the slots a scene plays are listed: replacing one of those changes the site (the build
@@ -53,7 +60,13 @@ export function AnimationsPage() {
       description="The Lottie animations the scenes play. Upload a .json to replace one. Keep its layer names and timing: the scene’s sounds and code follow them."
     />
   );
-  if (error) return <>{header}<PageError error={error} retry={reload} /></>;
+  if (error)
+    return (
+      <>
+        {header}
+        <PageError error={error} retry={reload} />
+      </>
+    );
   if (!data) return <PageLoading />;
   const slots = data.filter((a) => a.wired);
 
@@ -88,7 +101,12 @@ export function AnimationsPage() {
                   <label className="cursor-pointer">
                     {busy === a.id ? <Loader2 className="animate-spin" /> : <Upload />}
                     {a.file ? 'Replace again' : 'Replace'}
-                    <input type="file" hidden accept="application/json,.json" onChange={(e) => replace(a, e.target.files?.[0])} />
+                    <input
+                      type="file"
+                      hidden
+                      accept="application/json,.json"
+                      onChange={(e) => replace(a, e.target.files?.[0])}
+                    />
                   </label>
                 </Button>
                 {a.file && (
@@ -106,9 +124,15 @@ export function AnimationsPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{preview?.name}</DialogTitle>
-            <DialogDescription>{preview?.file ? 'Your uploaded animation' : 'The original animation bundled with the site'}</DialogDescription>
+            <DialogDescription>
+              {preview?.file
+                ? 'Your uploaded animation'
+                : 'The original animation bundled with the site'}
+            </DialogDescription>
           </DialogHeader>
-          {preview && <LottiePlayer src={preview.file || `/site-assets/lottie/${preview.id}.json`} />}
+          {preview && (
+            <LottiePlayer src={preview.file || `/site-assets/lottie/${preview.id}.json`} />
+          )}
         </DialogContent>
       </Dialog>
       <Confirm
@@ -132,11 +156,20 @@ function LottiePlayer({ src }: { src: string }) {
     let live = true;
     (async () => {
       try {
-        const [{ default: lottie }, res] = await Promise.all([import('lottie-web/build/player/lottie_light'), fetch(src)]);
+        const [{ default: lottie }, res] = await Promise.all([
+          import('lottie-web/build/player/lottie_light'),
+          fetch(src),
+        ]);
         if (!res.ok) throw new Error(String(res.status));
         const animationData = await res.json();
         if (!live || !box.current) return;
-        anim = lottie.loadAnimation({ container: box.current, animationData, loop: true, autoplay: true, renderer: 'svg' });
+        anim = lottie.loadAnimation({
+          container: box.current,
+          animationData,
+          loop: true,
+          autoplay: true,
+          renderer: 'svg',
+        });
         setState('ready');
       } catch {
         if (live) setState('failed');
@@ -151,7 +184,11 @@ function LottiePlayer({ src }: { src: string }) {
     <div className="relative grid aspect-video place-items-center overflow-hidden rounded-lg border bg-muted/40">
       <div ref={box} className="absolute inset-0" />
       {state === 'loading' && <Loader2 className="size-6 animate-spin text-muted-foreground" />}
-      {state === 'failed' && <p className="px-6 text-center text-sm text-muted-foreground">Preview isn’t available here (the site’s files aren’t mounted on this server).</p>}
+      {state === 'failed' && (
+        <p className="px-6 text-center text-sm text-muted-foreground">
+          Preview isn’t available here (the site’s files aren’t mounted on this server).
+        </p>
+      )}
     </div>
   );
 }

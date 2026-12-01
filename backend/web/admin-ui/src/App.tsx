@@ -10,13 +10,20 @@ import { AnimationsPage } from '@/pages/animations';
 import { AppEditor, AppsList } from '@/pages/apps';
 import { LoginPage, type Session } from '@/pages/login';
 import { ProfilePage } from '@/pages/profile';
-import { CompaniesList, CompanyEditor, ProjectEditor, ProjectsList } from '@/pages/simple-collections';
+import {
+  CompaniesList,
+  CompanyEditor,
+  ProjectEditor,
+  ProjectsList,
+} from '@/pages/simple-collections';
 import { MediaPage, OverviewPage, PublishPage } from '@/pages/site';
 
 // The CV pages carry the rich-text editor and the PDF preview: load them when opened.
 const CvPage = lazy(() => import('@/pages/cv').then((m) => ({ default: m.CvPage })));
 const TailorPage = lazy(() => import('@/pages/tailor').then((m) => ({ default: m.TailorPage })));
-const TailoredPage = lazy(() => import('@/pages/tailored').then((m) => ({ default: m.TailoredPage })));
+const TailoredPage = lazy(() =>
+  import('@/pages/tailored').then((m) => ({ default: m.TailoredPage })),
+);
 
 function Page({ route: [key = '', id, sub] }: { route: string[] }) {
   switch (key) {
@@ -44,7 +51,8 @@ function Page({ route: [key = '', id, sub] }: { route: string[] }) {
   }
 }
 
-type Auth = { state: 'checking' } | { state: 'out'; expired?: boolean } | { state: 'in'; session: Session };
+type Auth =
+  { state: 'checking' } | { state: 'out'; expired?: boolean } | { state: 'in'; session: Session };
 
 export default function App() {
   const route = useRoute();
@@ -65,7 +73,8 @@ export default function App() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element).closest?.('a[href^="#/"]');
-      if (a && hasUnsaved() && !confirm('You have unsaved changes. Leave without saving?')) e.preventDefault();
+      if (a && hasUnsaved() && !confirm('You have unsaved changes. Leave without saving?'))
+        e.preventDefault();
     };
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
@@ -88,9 +97,17 @@ export default function App() {
           <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
       ) : auth.state === 'out' ? (
-        <LoginPage expired={auth.expired} onSignedIn={(session) => setAuth({ state: 'in', session })} />
+        <LoginPage
+          expired={auth.expired}
+          onSignedIn={(session) => setAuth({ state: 'in', session })}
+        />
       ) : (
-        <Shell route={route} wide={route[0] === 'cv'} email={auth.session.email} onSignOut={signOut}>
+        <Shell
+          route={route}
+          wide={route[0] === 'cv'}
+          email={auth.session.email}
+          onSignOut={signOut}
+        >
           <Suspense fallback={<PageLoading />}>
             <Page key={route.join('/')} route={route} />
           </Suspense>

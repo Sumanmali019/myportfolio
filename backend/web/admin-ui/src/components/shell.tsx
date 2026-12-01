@@ -96,7 +96,8 @@ function CvNav({ route, onNavigate }: { route: string[]; onNavigate?: () => void
         </a>
       ))}
       <p className="mt-4 px-3 text-xs leading-relaxed text-muted-foreground">
-        Edit and preview your CV, tailor it to a job, then publish it to update the CV on your site and its “Download CV” file.
+        Edit and preview your CV, tailor it to a job, then publish it to update the CV on your site
+        and its “Download CV” file.
       </p>
     </nav>
   );
@@ -121,9 +122,13 @@ function NavLinks({ current, onNavigate }: { current: string; onNavigate?: () =>
   return (
     <nav className="flex flex-col gap-1" aria-label="Sections">
       {link({ key: '', label: 'Overview', icon: LayoutDashboard })}
-      <p className="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground/80 uppercase">Content</p>
+      <p className="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground/80 uppercase">
+        Content
+      </p>
       {CONTENT.map(link)}
-      <p className="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground/80 uppercase">Site</p>
+      <p className="mt-4 mb-1 px-3 text-xs font-medium tracking-wide text-muted-foreground/80 uppercase">
+        Site
+      </p>
       {SITE.map(link)}
     </nav>
   );
@@ -137,7 +142,9 @@ function Brand({ ws }: { ws: Workspace }) {
       </span>
       <div className="leading-tight">
         <p className="font-semibold">Portfolio</p>
-        <p className="text-xs text-muted-foreground">{ws === 'cv' ? 'CV builder' : 'Website admin'}</p>
+        <p className="text-xs text-muted-foreground">
+          {ws === 'cv' ? 'CV builder' : 'Website admin'}
+        </p>
       </div>
     </div>
   );
@@ -181,7 +188,9 @@ export function usePublish() {
     try {
       const r = await api<PublishRecord>('POST', 'publish');
       if (r.status === 'triggered')
-        toast.success('Site rebuild started', { description: 'Your changes will be live in about 1–2 minutes.' });
+        toast.success('Site rebuild started', {
+          description: 'Your changes will be live in about 1–2 minutes.',
+        });
       else toast.warning('Not published', { description: r.message });
       window.dispatchEvent(new Event('published'));
     } catch (e) {
@@ -193,7 +202,13 @@ export function usePublish() {
   return { busy, run };
 }
 
-export function PublishButton({ className, size }: { className?: string; size?: 'sm' | 'default' }) {
+export function PublishButton({
+  className,
+  size,
+}: {
+  className?: string;
+  size?: 'sm' | 'default';
+}) {
   const { busy, run } = usePublish();
   const [open, setOpen] = useState(false);
   return (
@@ -229,15 +244,28 @@ function useCvState() {
 }
 
 /** Publish CV: through the open editor (it saves its edits first), else the saved draft. */
-export function PublishCvButton({ className, size }: { className?: string; size?: 'sm' | 'default' }) {
+export function PublishCvButton({
+  className,
+  size,
+}: {
+  className?: string;
+  size?: 'sm' | 'default';
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const run = async () => {
     setBusy(true);
     try {
-      const r = await api<{ resume: Resume; publish: PublishRecord | null }>('POST', 'resume/publish');
-      if (r.publish?.status === 'triggered') toast.success('CV published', { description: 'The site is rebuilding with your new CV.' });
-      else toast.warning('CV published, site not rebuilt', { description: r.publish?.message ?? 'The site picks it up on its next build.' });
+      const r = await api<{ resume: Resume; publish: PublishRecord | null }>(
+        'POST',
+        'resume/publish',
+      );
+      if (r.publish?.status === 'triggered')
+        toast.success('CV published', { description: 'The site is rebuilding with your new CV.' });
+      else
+        toast.warning('CV published, site not rebuilt', {
+          description: r.publish?.message ?? 'The site picks it up on its next build.',
+        });
       cvChanged();
     } catch (e) {
       toast.error('Publish failed', { description: errorMessage(e) });
@@ -247,7 +275,12 @@ export function PublishCvButton({ className, size }: { className?: string; size?
   };
   return (
     <>
-      <Button className={className} size={size} disabled={busy} onClick={() => publishFromEditor() || setOpen(true)}>
+      <Button
+        className={className}
+        size={size}
+        disabled={busy}
+        onClick={() => publishFromEditor() || setOpen(true)}
+      >
         {busy ? <Loader2 className="animate-spin" /> : <Rocket />}
         Publish CV
       </Button>
@@ -282,11 +315,20 @@ function CvFooter() {
       </div>
       <PublishCvButton className="w-full" />
       <Button variant="outline" className="w-full" asChild disabled={!live}>
-        <a href="/api/v1/resume.pdf" download={`${(st?.draft.name || 'CV').replace(/\s+/g, '_')}_CV.pdf`} aria-disabled={!live}>
+        <a
+          href="/api/v1/resume.pdf"
+          download={`${(st?.draft.name || 'CV').replace(/\s+/g, '_')}_CV.pdf`}
+          aria-disabled={!live}
+        >
           <Download /> Download live CV
         </a>
       </Button>
-      {live && <p className="text-center text-[11px] text-muted-foreground">Live since {new Date(live).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</p>}
+      {live && (
+        <p className="text-center text-[11px] text-muted-foreground">
+          Live since{' '}
+          {new Date(live).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+        </p>
+      )}
     </div>
   );
 }
@@ -311,7 +353,11 @@ export function Shell({
   const current = route[0] ?? '';
   const ws = workspaceOf(route);
   const nav = (close?: () => void) =>
-    ws === 'cv' ? <CvNav route={route} onNavigate={close} /> : <NavLinks current={current} onNavigate={close} />;
+    ws === 'cv' ? (
+      <CvNav route={route} onNavigate={close} />
+    ) : (
+      <NavLinks current={current} onNavigate={close} />
+    );
   const themeButton = (
     <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle dark mode">
       {theme === 'dark' ? <Sun /> : <Moon />}
@@ -332,7 +378,13 @@ export function Shell({
               {email}
             </p>
             {themeButton}
-            <Button variant="ghost" size="icon" onClick={onSignOut} aria-label="Sign out" title="Sign out">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+            >
               <LogOut />
             </Button>
           </div>
@@ -368,7 +420,9 @@ export function Shell({
       </header>
 
       <main className="md:pl-64" tabIndex={-1}>
-        <div className={cn('mx-auto px-4 py-8 sm:px-8', wide ? 'max-w-[1500px]' : 'max-w-4xl')}>{children}</div>
+        <div className={cn('mx-auto px-4 py-8 sm:px-8', wide ? 'max-w-[1500px]' : 'max-w-4xl')}>
+          {children}
+        </div>
       </main>
     </div>
   );

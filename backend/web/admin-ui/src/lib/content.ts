@@ -45,7 +45,9 @@ export function formatCount(n: number): string {
 /* ------------------------------------------------------------------ paths */
 
 export const getPath = (o: unknown, p: string): unknown =>
-  p.split('.').reduce<unknown>((a, k) => (a == null ? undefined : (a as Record<string, unknown>)[k]), o);
+  p
+    .split('.')
+    .reduce<unknown>((a, k) => (a == null ? undefined : (a as Record<string, unknown>)[k]), o);
 
 /** A copy of `o` with `p` set to `v` (copies only along the path). */
 export function setPath<T>(o: T, p: string, v: unknown): T {

@@ -71,7 +71,7 @@ before.
 | Adapters    | `internal/adapter/...`                        | Firestore and JSON-file repositories, Firebase Storage and local-disk blobs, deploy-hook publisher.                                               |
 | Transport   | `internal/transport/httpapi`                  | REST handlers, error mapping (422 / 404 / 409), middleware (request id, logging, recover, security headers, CORS, auth seam).                     |
 | Composition | `cmd/api`, `internal/config`, `internal/seed` | Reads the environment, picks adapters, seeds an empty store, serves with graceful shutdown.                                                       |
-| UI          | `web/admin-ui` → `web/admin`                  | React + Tailwind + shadcn/ui (Vite). Built into `web/admin`, which is committed and embedded in the binary.                                        |
+| UI          | `web/admin-ui` → `web/admin`                  | React + Tailwind + shadcn/ui (Vite). Built into `web/admin`, which is committed and embedded in the binary.                                       |
 
 ## Run it locally
 

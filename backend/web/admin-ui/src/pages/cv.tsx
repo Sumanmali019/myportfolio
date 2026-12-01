@@ -1,7 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ArrowDown, Eye, PenLine, ArrowUp, Briefcase, ListOrdered, PanelsTopLeft, CheckCircle2, Download, FolderGit2, GraduationCap, Layers, Loader2, Rocket, Save, Sparkles, Trophy, UserRound, Wand2 } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowDown,
+  Eye,
+  PenLine,
+  ArrowUp,
+  Briefcase,
+  ListOrdered,
+  PanelsTopLeft,
+  CheckCircle2,
+  Download,
+  FolderGit2,
+  GraduationCap,
+  Layers,
+  Loader2,
+  Rocket,
+  Save,
+  Sparkles,
+  Trophy,
+  UserRound,
+  Wand2,
+} from 'lucide-react';
 import { toast } from 'sonner';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -11,13 +37,28 @@ import { BulletsField, ItemList, PdfPreview, RichField, swap } from '@/component
 import { ShownOn } from '@/lib/surfaces';
 import { TagsField, TextAreaField, TextField } from '@/components/fields';
 import { Confirm, PageError, PageHeader, PageLoading } from '@/components/page';
-import { api, ApiError, errorMessage, pdfName, resumePDF, saveBlob, type PublishRecord, type Resume, type ResumeState } from '@/lib/api';
+import {
+  api,
+  ApiError,
+  errorMessage,
+  pdfName,
+  resumePDF,
+  saveBlob,
+  type PublishRecord,
+  type Resume,
+  type ResumeState,
+} from '@/lib/api';
 import { cvChanged, registerEditor } from '@/lib/cv-bus';
 import { useDraft, useLoad, type Draft } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
 const when = (iso: string) =>
-  new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+  new Date(iso).toLocaleString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
 
 const normalise = (r: Resume): Resume => ({
   ...r,
@@ -82,11 +123,16 @@ function CvEditor({ initial }: { initial: ResumeState }) {
       setState(st);
       d.commit(normalise(st.draft));
       cvChanged();
-      if (!quiet) toast.success('CV saved', { description: st.unpublished ? 'Publish it to update the site.' : undefined });
+      if (!quiet)
+        toast.success('CV saved', {
+          description: st.unpublished ? 'Publish it to update the site.' : undefined,
+        });
       return true;
     } catch (e) {
       d.fail(e);
-      toast.error(e instanceof ApiError && e.status === 422 ? 'Some fields need fixing' : errorMessage(e));
+      toast.error(
+        e instanceof ApiError && e.status === 422 ? 'Some fields need fixing' : errorMessage(e),
+      );
       return false;
     } finally {
       setBusy(null);
@@ -97,11 +143,20 @@ function CvEditor({ initial }: { initial: ResumeState }) {
     if (d.dirty && !(await save(true))) return;
     setBusy('publish');
     try {
-      const r = await api<{ resume: Resume; publish: PublishRecord | null }>('POST', 'resume/publish');
-      setState((s) => ({ ...s, unpublished: false, publishedAt: r.resume.publishedAt ?? new Date().toISOString() }));
+      const r = await api<{ resume: Resume; publish: PublishRecord | null }>(
+        'POST',
+        'resume/publish',
+      );
+      setState((s) => ({
+        ...s,
+        unpublished: false,
+        publishedAt: r.resume.publishedAt ?? new Date().toISOString(),
+      }));
       cvChanged();
       if (r.publish?.status === 'triggered')
-        toast.success('CV published', { description: 'The site is rebuilding with your new CV (about 1–2 minutes).' });
+        toast.success('CV published', {
+          description: 'The site is rebuilding with your new CV (about 1–2 minutes).',
+        });
       else
         toast.warning('CV published, site not rebuilt', {
           description: r.publish?.message ?? 'The site picks it up on its next build.',
@@ -127,9 +182,13 @@ function CvEditor({ initial }: { initial: ResumeState }) {
 
   const errorCount = Object.keys(d.errors).length;
   const status = d.dirty ? (
-    <Badge variant="outline" className="border-warning/50 text-warning">Unsaved changes</Badge>
+    <Badge variant="outline" className="border-warning/50 text-warning">
+      Unsaved changes
+    </Badge>
   ) : state.unpublished ? (
-    <Badge variant="outline" className="border-warning/50 text-warning">Saved · not published</Badge>
+    <Badge variant="outline" className="border-warning/50 text-warning">
+      Saved · not published
+    </Badge>
   ) : (
     <Badge variant="outline" className="border-success/40 text-success">
       <CheckCircle2 /> Live{state.publishedAt ? ` · ${when(state.publishedAt)}` : ''}
@@ -139,14 +198,11 @@ function CvEditor({ initial }: { initial: ResumeState }) {
   return (
     <>
       <PageHeader
-        title={
-          <span className="flex flex-wrap items-center gap-3">
-            CV builder {status}
-          </span>
-        }
+        title={<span className="flex flex-wrap items-center gap-3">CV builder {status}</span>}
         description={
           <>
-            Edit your CV and watch the PDF update. Publish to replace the CV on your site and its “Download CV” file.
+            Edit your CV and watch the PDF update. Publish to replace the CV on your site and its
+            “Download CV” file.
             <ShownOn where={['cv', 'download']} className="mt-2" />
           </>
         }
@@ -164,7 +220,11 @@ function CvEditor({ initial }: { initial: ResumeState }) {
               {busy === 'save' ? <Loader2 className="animate-spin" /> : <Save />} Save
             </Button>
             {/* On phones the top bar has "Publish CV". */}
-            <Button className="hidden md:inline-flex" onClick={() => setConfirm(true)} disabled={busy !== null || (!d.dirty && !state.unpublished)}>
+            <Button
+              className="hidden md:inline-flex"
+              onClick={() => setConfirm(true)}
+              disabled={busy !== null || (!d.dirty && !state.unpublished)}
+            >
               {busy === 'publish' ? <Loader2 className="animate-spin" /> : <Rocket />} Publish CV
             </Button>
           </>
@@ -174,7 +234,8 @@ function CvEditor({ initial }: { initial: ResumeState }) {
       {errorCount > 0 && (
         <Card className="mb-4 border-destructive/40 bg-destructive/5 py-4">
           <CardContent className="flex items-center gap-2 text-sm">
-            <AlertCircle className="size-4 text-destructive" /> {errorCount} field{errorCount > 1 ? 's need' : ' needs'} fixing — they’re highlighted below.
+            <AlertCircle className="size-4 text-destructive" /> {errorCount} field
+            {errorCount > 1 ? 's need' : ' needs'} fixing — they’re highlighted below.
           </CardContent>
         </Card>
       )}
@@ -245,17 +306,43 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
   const cv = d.value;
   return (
     <Accordion type="multiple" defaultValue={['personal']} className="flex flex-col gap-3">
-      <Section value="layout" title={sectionTitle(ListOrdered, 'Section order', 'Choose the order of sections on your CV')}>
+      <Section
+        value="layout"
+        title={sectionTitle(
+          ListOrdered,
+          'Section order',
+          'Choose the order of sections on your CV',
+        )}
+      >
         <OrderEditor d={d} />
       </Section>
 
-      <Section value="personal" title={sectionTitle(UserRound, 'Personal info & links', `${cv.name || 'Your name'} · ${cv.links.length} links`)}>
+      <Section
+        value="personal"
+        title={sectionTitle(
+          UserRound,
+          'Personal info & links',
+          `${cv.name || 'Your name'} · ${cv.links.length} links`,
+        )}
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField d={d} path="name" label="Full name" />
-          <TextField d={d} path="headline" label="Headline" optional placeholder="e.g. Technical Lead · Full-stack Developer" />
+          <TextField
+            d={d}
+            path="headline"
+            label="Headline"
+            optional
+            placeholder="e.g. Technical Lead · Full-stack Developer"
+          />
           <TextField d={d} path="phone" label="Phone" type="tel" />
           <TextField d={d} path="email" label="Email" type="email" />
-          <TextField d={d} path="location" label="Location" optional placeholder="e.g. Kolkata, India" />
+          <TextField
+            d={d}
+            path="location"
+            label="Location"
+            optional
+            placeholder="e.g. Kolkata, India"
+          />
         </div>
         <div className="mt-5 space-y-2">
           <p className="text-sm font-medium">Links</p>
@@ -276,21 +363,54 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
                   aria-invalid={!!d.error(`links.${i}.url`)}
                   onChange={(e) => d.set(`links.${i}.url`, e.target.value)}
                 />
-                {d.error(`links.${i}.url`) && <p className="mt-1 text-xs text-destructive">{d.error(`links.${i}.url`)}</p>}
+                {d.error(`links.${i}.url`) && (
+                  <p className="mt-1 text-xs text-destructive">{d.error(`links.${i}.url`)}</p>
+                )}
               </div>
-              <Button type="button" variant="ghost" size="icon" aria-label="Remove link" onClick={() => d.set('links', cv.links.filter((_, j) => j !== i))}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Remove link"
+                onClick={() =>
+                  d.set(
+                    'links',
+                    cv.links.filter((_, j) => j !== i),
+                  )
+                }
+              >
                 ×
               </Button>
             </div>
           ))}
-          <Button type="button" variant="outline" size="sm" className="border-dashed" onClick={() => d.set('links', [...cv.links, { label: '', url: '' }])}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="border-dashed"
+            onClick={() => d.set('links', [...cv.links, { label: '', url: '' }])}
+          >
             + Add link
           </Button>
         </div>
       </Section>
 
-      <Section value="summary" title={sectionTitle(Sparkles, 'Summary', cv.summary ? `${cv.summary.slice(0, 60)}…` : 'Optional — 2–3 sentences')}>
-        <RichField d={d} path="summary" label="Professional summary" optional multiline placeholder="Who you are, what you’re great at, and the impact you’ve had." hint="Select words, then Ctrl+K (or the link button) to link them."
+      <Section
+        value="summary"
+        title={sectionTitle(
+          Sparkles,
+          'Summary',
+          cv.summary ? `${cv.summary.slice(0, 60)}…` : 'Optional — 2–3 sentences',
+        )}
+      >
+        <RichField
+          d={d}
+          path="summary"
+          label="Professional summary"
+          optional
+          multiline
+          placeholder="Who you are, what you’re great at, and the impact you’ve had."
+          hint="Select words, then Ctrl+K (or the link button) to link them."
           action={
             <AiTextButton
               d={d}
@@ -299,15 +419,27 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
               context={() => ({
                 name: d.value.name,
                 headline: d.value.headline,
-                roles: d.value.experience.map((e) => `${e.title} at ${e.company} (${e.period})`).join('; '),
-                skills: d.value.skills.flatMap((g) => g.items).slice(0, 25).join(', '),
+                roles: d.value.experience
+                  .map((e) => `${e.title} at ${e.company} (${e.period})`)
+                  .join('; '),
+                skills: d.value.skills
+                  .flatMap((g) => g.items)
+                  .slice(0, 25)
+                  .join(', '),
               })}
             />
           }
         />
       </Section>
 
-      <Section value="skills" title={sectionTitle(Layers, 'Skills', `${cv.skills.reduce((n, g) => n + g.items.length, 0)} skills in ${cv.skills.length} groups`)}>
+      <Section
+        value="skills"
+        title={sectionTitle(
+          Layers,
+          'Skills',
+          `${cv.skills.reduce((n, g) => n + g.items.length, 0)} skills in ${cv.skills.length} groups`,
+        )}
+      >
         <ItemList
           d={d}
           path="skills"
@@ -317,26 +449,47 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
         >
           {(i) => (
             <>
-              <TextField d={d} path={`skills.${i}.name`} label="Group" placeholder="e.g. Programming Languages" wide />
-              <TagsField d={d} path={`skills.${i}.items`} label="Skills" placeholder="Type a skill and press Enter" />
+              <TextField
+                d={d}
+                path={`skills.${i}.name`}
+                label="Group"
+                placeholder="e.g. Programming Languages"
+                wide
+              />
+              <TagsField
+                d={d}
+                path={`skills.${i}.items`}
+                label="Skills"
+                placeholder="Type a skill and press Enter"
+              />
             </>
           )}
         </ItemList>
       </Section>
 
-      <Section value="experience" title={sectionTitle(Briefcase, 'Work experience', `${cv.experience.length} roles`)}>
+      <Section
+        value="experience"
+        title={sectionTitle(Briefcase, 'Work experience', `${cv.experience.length} roles`)}
+      >
         <ItemList
           d={d}
           path="experience"
           addLabel="Add role"
           blank={() => ({ title: '', company: '', period: '', points: [''] })}
-          title={(e) => (e.title || e.company ? `${e.title || 'Role'} · ${e.company || 'Company'}` : 'New role')}
+          title={(e) =>
+            e.title || e.company ? `${e.title || 'Role'} · ${e.company || 'Company'}` : 'New role'
+          }
         >
           {(i) => (
             <>
               <TextField d={d} path={`experience.${i}.title`} label="Job title" />
               <TextField d={d} path={`experience.${i}.company`} label="Company" />
-              <TextField d={d} path={`experience.${i}.period`} label="Dates" placeholder="May 2024 – Present" />
+              <TextField
+                d={d}
+                path={`experience.${i}.period`}
+                label="Dates"
+                placeholder="May 2024 – Present"
+              />
               <TextField d={d} path={`experience.${i}.location`} label="Location" optional />
               <BulletsField d={d} path={`experience.${i}.points`} />
             </>
@@ -344,7 +497,10 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
         </ItemList>
       </Section>
 
-      <Section value="projects" title={sectionTitle(FolderGit2, 'Projects', `${cv.projects.length} projects`)}>
+      <Section
+        value="projects"
+        title={sectionTitle(FolderGit2, 'Projects', `${cv.projects.length} projects`)}
+      >
         <ItemList
           d={d}
           path="projects"
@@ -356,14 +512,28 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
             <>
               <TextField d={d} path={`projects.${i}.name`} label="Project name" wide />
               <TextField d={d} path={`projects.${i}.role`} label="Your role" optional />
-              <TextField d={d} path={`projects.${i}.link`} label="Link" type="url" optional placeholder="https://…" />
-              <BulletsField d={d} path={`projects.${i}.points`} hint="3–4 bullets read best · ✨ writes one from your notes" />
+              <TextField
+                d={d}
+                path={`projects.${i}.link`}
+                label="Link"
+                type="url"
+                optional
+                placeholder="https://…"
+              />
+              <BulletsField
+                d={d}
+                path={`projects.${i}.points`}
+                hint="3–4 bullets read best · ✨ writes one from your notes"
+              />
             </>
           )}
         </ItemList>
       </Section>
 
-      <Section value="education" title={sectionTitle(GraduationCap, 'Education', `${cv.education.length} entries`)}>
+      <Section
+        value="education"
+        title={sectionTitle(GraduationCap, 'Education', `${cv.education.length} entries`)}
+      >
         <ItemList
           d={d}
           path="education"
@@ -375,14 +545,32 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
             <>
               <TextField d={d} path={`education.${i}.school`} label="School / university" wide />
               <TextField d={d} path={`education.${i}.degree`} label="Degree / course" />
-              <TextField d={d} path={`education.${i}.period`} label="Years" placeholder="2017 – 2021" />
-              <TextAreaField d={d} path={`education.${i}.details`} label="Details" optional rows={2} />
+              <TextField
+                d={d}
+                path={`education.${i}.period`}
+                label="Years"
+                placeholder="2017 – 2021"
+              />
+              <TextAreaField
+                d={d}
+                path={`education.${i}.details`}
+                label="Details"
+                optional
+                rows={2}
+              />
             </>
           )}
         </ItemList>
       </Section>
 
-      <Section value="achievements" title={sectionTitle(Trophy, 'Achievements & certifications', `${cv.achievements.length} entries`)}>
+      <Section
+        value="achievements"
+        title={sectionTitle(
+          Trophy,
+          'Achievements & certifications',
+          `${cv.achievements.length} entries`,
+        )}
+      >
         <ItemList
           d={d}
           path="achievements"
@@ -392,9 +580,27 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
         >
           {(i) => (
             <>
-              <TextField d={d} path={`achievements.${i}.title`} label="Title" placeholder="e.g. Open Source Contribution" />
-              <TextField d={d} path={`achievements.${i}.link`} label="Link" type="url" optional placeholder="https://…" />
-              <RichField d={d} path={`achievements.${i}.detail`} label="Detail" optional placeholder="e.g. Flutter (Google) · 2024" />
+              <TextField
+                d={d}
+                path={`achievements.${i}.title`}
+                label="Title"
+                placeholder="e.g. Open Source Contribution"
+              />
+              <TextField
+                d={d}
+                path={`achievements.${i}.link`}
+                label="Link"
+                type="url"
+                optional
+                placeholder="https://…"
+              />
+              <RichField
+                d={d}
+                path={`achievements.${i}.detail`}
+                label="Detail"
+                optional
+                placeholder="e.g. Flutter (Google) · 2024"
+              />
             </>
           )}
         </ItemList>
@@ -405,7 +611,9 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
         title={sectionTitle(
           PanelsTopLeft,
           'Your own sections',
-          cv.sections?.length ? (cv.sections ?? []).map((s) => s.title || 'Untitled').join(', ') : 'Certifications, publications, talks, languages…',
+          cv.sections?.length
+            ? (cv.sections ?? []).map((s) => s.title || 'Untitled').join(', ')
+            : 'Certifications, publications, talks, languages…',
         )}
       >
         <ItemList
@@ -427,7 +635,13 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
         >
           {(i) => (
             <>
-              <TextField d={d} path={`sections.${i}.title`} label="Section title" placeholder="e.g. Certifications" wide />
+              <TextField
+                d={d}
+                path={`sections.${i}.title`}
+                label="Section title"
+                placeholder="e.g. Certifications"
+                wide
+              />
               <BulletsField d={d} path={`sections.${i}.points`} label="Entries" />
             </>
           )}
@@ -439,19 +653,45 @@ export function CvForm({ d }: { d: Draft<Resume> }) {
 
 function OrderEditor({ d }: { d: Draft<Resume> }) {
   const order = sectionOrder(d.value);
-  const label = (k: string) => (k.startsWith('custom:') ? d.value.sections?.[Number(k.slice(7))]?.title || 'Untitled section' : LABEL[k]);
+  const label = (k: string) =>
+    k.startsWith('custom:')
+      ? d.value.sections?.[Number(k.slice(7))]?.title || 'Untitled section'
+      : LABEL[k];
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="mb-1 text-xs text-muted-foreground">Your name, contact details and links always come first.</p>
+      <p className="mb-1 text-xs text-muted-foreground">
+        Your name, contact details and links always come first.
+      </p>
       {order.map((k, i) => (
-        <div key={k} className="flex items-center gap-2 rounded-md border bg-muted/30 py-1 pr-1 pl-3">
+        <div
+          key={k}
+          className="flex items-center gap-2 rounded-md border bg-muted/30 py-1 pr-1 pl-3"
+        >
           <span className="w-5 font-mono text-xs text-muted-foreground">{i + 1}</span>
           <span className="flex-1 truncate text-sm">{label(k)}</span>
-          {k.startsWith('custom:') && <span className="text-xs text-muted-foreground">your section</span>}
-          <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === 0} aria-label={`Move ${label(k)} up`} onClick={() => d.set('order', swap(order, i, i - 1))}>
+          {k.startsWith('custom:') && (
+            <span className="text-xs text-muted-foreground">your section</span>
+          )}
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="size-8"
+            disabled={i === 0}
+            aria-label={`Move ${label(k)} up`}
+            onClick={() => d.set('order', swap(order, i, i - 1))}
+          >
             <ArrowUp />
           </Button>
-          <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === order.length - 1} aria-label={`Move ${label(k)} down`} onClick={() => d.set('order', swap(order, i, i + 1))}>
+          <Button
+            type="button"
+            size="icon"
+            variant="ghost"
+            className="size-8"
+            disabled={i === order.length - 1}
+            aria-label={`Move ${label(k)} down`}
+            onClick={() => d.set('order', swap(order, i, i + 1))}
+          >
             <ArrowDown />
           </Button>
         </div>
@@ -460,7 +700,15 @@ function OrderEditor({ d }: { d: Draft<Resume> }) {
   );
 }
 
-function Section({ value, title, children }: { value: string; title: React.ReactNode; children: React.ReactNode }) {
+function Section({
+  value,
+  title,
+  children,
+}: {
+  value: string;
+  title: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <AccordionItem value={value} className="rounded-xl border bg-card px-4 shadow-xs last:border-b">
       <AccordionTrigger className="py-4 hover:no-underline">{title}</AccordionTrigger>

@@ -13,7 +13,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ApiError, errorMessage } from '@/lib/api';
 import type { Draft } from '@/lib/hooks';
@@ -37,7 +43,9 @@ export function PageHeader({
       <div className="min-w-0 space-y-1">
         {back}
         <h1 className="text-2xl font-semibold tracking-tight break-words sm:truncate">{title}</h1>
-        {description && <div className="max-w-2xl text-sm text-muted-foreground">{description}</div>}
+        {description && (
+          <div className="max-w-2xl text-sm text-muted-foreground">{description}</div>
+        )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </div>
@@ -133,7 +141,11 @@ export function DraftForm<T>({
       toast.success('Saved', { description: 'Publish when you’re ready for it to go live.' });
     } catch (err) {
       d.fail(err);
-      toast.error(err instanceof ApiError && err.status === 422 ? 'Some fields need fixing' : errorMessage(err));
+      toast.error(
+        err instanceof ApiError && err.status === 422
+          ? 'Some fields need fixing'
+          : errorMessage(err),
+      );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setBusy(false);
@@ -147,7 +159,9 @@ export function DraftForm<T>({
           <CardContent className="flex gap-3">
             <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" />
             <div>
-              <p className="font-medium">Fix {problems.length === 1 ? 'this' : `these ${problems.length}`} before saving</p>
+              <p className="font-medium">
+                Fix {problems.length === 1 ? 'this' : `these ${problems.length}`} before saving
+              </p>
               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm text-muted-foreground">
                 {problems.map(([k, m]) => (
                   <li key={k}>
@@ -219,7 +233,10 @@ export function SelectField({
   const v = (d.get<string>(path) ?? '') as string;
   return (
     <Field label={label} shows={shows} hint={hint} error={err} optional={optional} htmlFor={id}>
-      <Select value={v === '' ? NONE : v} onValueChange={(nv) => d.set(path, nv === NONE ? '' : nv)}>
+      <Select
+        value={v === '' ? NONE : v}
+        onValueChange={(nv) => d.set(path, nv === NONE ? '' : nv)}
+      >
         <SelectTrigger id={id} className="w-full" aria-invalid={!!err}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

@@ -81,7 +81,9 @@ export function useDraft<T>(initial: T) {
       const p = path.replace(/\.(\d+)(?=\.|$)/g, '[$1]');
       return (
         errors[p] ??
-        Object.entries(errors).find(([k]) => k.startsWith(`${p}[`) && !k.slice(p.length).includes('.'))?.[1]
+        Object.entries(errors).find(
+          ([k]) => k.startsWith(`${p}[`) && !k.slice(p.length).includes('.'),
+        )?.[1]
       );
     },
     [errors],

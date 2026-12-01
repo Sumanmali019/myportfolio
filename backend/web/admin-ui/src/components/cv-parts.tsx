@@ -12,7 +12,10 @@ import { RichText, type RichTextHandle } from './rich-text';
 /** pdf.js, loaded on first use (it is large). */
 let pdfjs: Promise<typeof import('pdfjs-dist')> | undefined;
 const loadPdfjs = () =>
-  (pdfjs ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]).then(([lib, worker]) => {
+  (pdfjs ??= Promise.all([
+    import('pdfjs-dist'),
+    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+  ]).then(([lib, worker]) => {
     lib.GlobalWorkerOptions.workerSrc = worker.default;
     return lib;
   }));
@@ -119,7 +122,12 @@ export function PdfPreview({ cv, className }: { cv: Resume; className?: string }
   }, []);
 
   return (
-    <div className={cn('relative flex flex-col overflow-hidden rounded-xl border bg-muted/60 shadow-xs', className)}>
+    <div
+      className={cn(
+        'relative flex flex-col overflow-hidden rounded-xl border bg-muted/60 shadow-xs',
+        className,
+      )}
+    >
       <div className="flex items-center justify-between gap-2 border-b bg-background/60 px-4 py-2 text-xs text-muted-foreground">
         <span>PDF preview{pages > 0 && ` · ${pages} page${pages > 1 ? 's' : ''} · A4`}</span>
         {busy && (
@@ -144,7 +152,17 @@ export function PdfPreview({ cv, className }: { cv: Resume; className?: string }
  * Bullet points, one box each, with inline links (select words, then the link button or
  * Ctrl+K). Enter adds the next bullet; Backspace in an empty one removes it.
  */
-export function BulletsField({ d, path, label = 'Bullet points', hint }: { d: Draft<any>; path: string; label?: string; hint?: string }) {
+export function BulletsField({
+  d,
+  path,
+  label = 'Bullet points',
+  hint,
+}: {
+  d: Draft<any>;
+  path: string;
+  label?: string;
+  hint?: string;
+}) {
   const items = (d.get<string[]>(path) ?? []) as string[];
   const refs = useRef<Array<RichTextHandle | null>>([]);
   const focus = useRef<number | null>(null);
@@ -161,7 +179,9 @@ export function BulletsField({ d, path, label = 'Bullet points', hint }: { d: Dr
     <div className="flex flex-col gap-2 sm:col-span-2">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-sm font-medium">{label}</span>
-        <span className="text-right text-xs text-muted-foreground">{hint ?? 'Enter adds a bullet · Ctrl+K adds a link · ✨ writes it from your notes'}</span>
+        <span className="text-right text-xs text-muted-foreground">
+          {hint ?? 'Enter adds a bullet · Ctrl+K adds a link · ✨ writes it from your notes'}
+        </span>
       </div>
       {items.map((p, i) => (
         <div key={i} className="group flex items-start gap-2">
@@ -190,14 +210,42 @@ export function BulletsField({ d, path, label = 'Bullet points', hint }: { d: Dr
             }
           />
           <div className="flex shrink-0 opacity-60 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
-            <BulletAI d={d} path={path} index={i} onPick={(v) => set(items.map((x, j) => (j === i ? v : x)))} />
-            <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === 0} aria-label="Move up" onClick={() => set(swap(items, i, i - 1))}>
+            <BulletAI
+              d={d}
+              path={path}
+              index={i}
+              onPick={(v) => set(items.map((x, j) => (j === i ? v : x)))}
+            />
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="size-8"
+              disabled={i === 0}
+              aria-label="Move up"
+              onClick={() => set(swap(items, i, i - 1))}
+            >
               <ArrowUp />
             </Button>
-            <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === items.length - 1} aria-label="Move down" onClick={() => set(swap(items, i, i + 1))}>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="size-8"
+              disabled={i === items.length - 1}
+              aria-label="Move down"
+              onClick={() => set(swap(items, i, i + 1))}
+            >
               <ArrowDown />
             </Button>
-            <Button type="button" size="icon" variant="ghost" className="size-8 hover:text-destructive" aria-label="Remove bullet" onClick={() => set(items.filter((_, j) => j !== i))}>
+            <Button
+              type="button"
+              size="icon"
+              variant="ghost"
+              className="size-8 hover:text-destructive"
+              aria-label="Remove bullet"
+              onClick={() => set(items.filter((_, j) => j !== i))}
+            >
               <Trash2 />
             </Button>
           </div>
@@ -247,7 +295,8 @@ export function RichField({
     <div className={cn('flex min-w-0 flex-col gap-2', wide && 'sm:col-span-2')}>
       <div className="flex min-h-6 items-center justify-between gap-2">
         <span className={cn('text-sm font-medium', err && 'text-destructive')}>
-          {label} {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
+          {label}{' '}
+          {optional && <span className="font-normal text-muted-foreground">(optional)</span>}
         </span>
         {action}
       </div>
@@ -260,7 +309,11 @@ export function RichField({
         ariaLabel={label}
         className={multiline ? 'min-h-20' : undefined}
       />
-      {err ? <p className="text-sm text-destructive">{err}</p> : hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {err ? (
+        <p className="text-sm text-destructive">{err}</p>
+      ) : (
+        hint && <p className="text-xs text-muted-foreground">{hint}</p>
+      )}
     </div>
   );
 }
@@ -300,18 +353,54 @@ export function ItemList<T>({
         const hasError = Object.keys(d.errors).some((k) => k.startsWith(`${path}[${i}]`));
         const isOpen = open === i || hasError;
         return (
-          <div key={i} className={cn('rounded-lg border bg-card', hasError && 'border-destructive/60')}>
+          <div
+            key={i}
+            className={cn('rounded-lg border bg-card', hasError && 'border-destructive/60')}
+          >
             <div className="flex items-center gap-2 py-1.5 pr-1.5 pl-4">
-              <button type="button" className="min-w-0 flex-1 py-1.5 text-left" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
+              <button
+                type="button"
+                className="min-w-0 flex-1 py-1.5 text-left"
+                onClick={() => setOpen(isOpen ? null : i)}
+                aria-expanded={isOpen}
+              >
                 <span className="block truncate text-sm font-medium">{title(it, i)}</span>
               </button>
-              <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === 0} aria-label="Move up" onClick={() => set(swap(items, i, i - 1), moveMap(i, i - 1))}>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                disabled={i === 0}
+                aria-label="Move up"
+                onClick={() => set(swap(items, i, i - 1), moveMap(i, i - 1))}
+              >
                 <ArrowUp />
               </Button>
-              <Button type="button" size="icon" variant="ghost" className="size-8" disabled={i === items.length - 1} aria-label="Move down" onClick={() => set(swap(items, i, i + 1), moveMap(i, i + 1))}>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8"
+                disabled={i === items.length - 1}
+                aria-label="Move down"
+                onClick={() => set(swap(items, i, i + 1), moveMap(i, i + 1))}
+              >
                 <ArrowDown />
               </Button>
-              <Button type="button" size="icon" variant="ghost" className="size-8 hover:text-destructive" aria-label="Remove" onClick={() => set(items.filter((_, j) => j !== i), removeMap(i))}>
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                className="size-8 hover:text-destructive"
+                aria-label="Remove"
+                onClick={() =>
+                  set(
+                    items.filter((_, j) => j !== i),
+                    removeMap(i),
+                  )
+                }
+              >
                 <Trash2 />
               </Button>
             </div>

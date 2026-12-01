@@ -24,7 +24,8 @@ export async function api<T = unknown>(method: string, path: string, body?: unkn
   const res = await fetch(path.startsWith('/') ? path : `${API}/${path}`, init);
   if (res.status === 204) return null as T;
   const data = await res.json().catch(() => null);
-  if (res.status === 401 && !path.startsWith('/api/v1/auth/')) window.dispatchEvent(new Event('signed-out'));
+  if (res.status === 401 && !path.startsWith('/api/v1/auth/'))
+    window.dispatchEvent(new Event('signed-out'));
   if (!res.ok) throw new ApiError(res.status, data);
   return data as T;
 }
@@ -55,7 +56,8 @@ export const pdfName = (name: string, suffix = 'CV') =>
   `${(name || 'CV').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${suffix.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}.pdf`;
 
 /** A list from the API (always an array, even when the server sends null). */
-export const getList = async <T>(path: string): Promise<T[]> => (await api<T[] | null>('GET', path)) ?? [];
+export const getList = async <T>(path: string): Promise<T[]> =>
+  (await api<T[] | null>('GET', path)) ?? [];
 
 export async function upload(file: File, folder: string): Promise<Media> {
   const fd = new FormData();
@@ -73,7 +75,8 @@ export const errorMessage = (e: unknown) =>
 /** Images bundled with the site are referenced as `asset:apps/<file>`. */
 export const isBundled = (v?: string) => typeof v === 'string' && v.startsWith('asset:');
 /** A URL the admin can show for a media reference (bundled images via /site-assets/). */
-export const previewSrc = (v?: string) => (v && isBundled(v) ? `/site-assets/${v.slice(6)}` : (v ?? ''));
+export const previewSrc = (v?: string) =>
+  v && isBundled(v) ? `/site-assets/${v.slice(6)}` : (v ?? '');
 export const isImageRef = (v?: string) =>
   typeof v === 'string' && /^(https?:|\/media\/|asset:)/.test(v) && !/\.(json|pdf)(\?|$)/i.test(v);
 
@@ -142,7 +145,13 @@ export interface Showcase {
   shotSeconds?: number;
   liveSeconds?: number;
   personal?: boolean;
-  store?: { title: string; publisher: string; downloads: string; rating?: string; reviews?: string } | null;
+  store?: {
+    title: string;
+    publisher: string;
+    downloads: string;
+    rating?: string;
+    reviews?: string;
+  } | null;
   site?: { url: string; title: string } | null;
 }
 
@@ -208,7 +217,13 @@ export interface Resume {
   links: Array<{ label: string; url: string }>;
   summary?: string;
   skills: Array<{ name: string; items: string[] }>;
-  experience: Array<{ title: string; company: string; location?: string; period: string; points: string[] }>;
+  experience: Array<{
+    title: string;
+    company: string;
+    location?: string;
+    period: string;
+    points: string[];
+  }>;
   projects: Array<{ name: string; link?: string; role?: string; points: string[] }>;
   education: Array<{ school: string; degree: string; period: string; details?: string }>;
   achievements: Array<{ title: string; detail?: string; link?: string }>;
