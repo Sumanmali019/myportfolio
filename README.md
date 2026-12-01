@@ -176,13 +176,18 @@ Visual baselines are platform-specific. Record them on the CI platform (Linux) a
    repository. Project name `myportfolio` (it must match `name` in `wrangler.jsonc`).
 2. Build command `pnpm run build`, deploy command `npx wrangler deploy`. Node comes from
    `.node-version` (22) and pnpm from `packageManager`. `wrangler.jsonc` serves `dist/`.
-3. Build variables: `SITE_URL` = the production URL (canonical links, OG image URLs, sitemap;
-   update `public/robots.txt` to match) and, to build from the admin, `CONTENT_API_URL` = the
-   admin backend's URL (backend/README.md).
-4. `public/_headers` sets the security headers (CSP, HSTS, `X-Content-Type-Options`,
+3. Build variables: `SITE_URL` = `https://sumanmaliportfolio.site` (canonical links, OG
+   image URLs, sitemap; `public/robots.txt` matches) and, to build from the admin,
+   `CONTENT_API_URL` = `https://admin.sumanmaliportfolio.site` (or the Cloud Run URL until
+   the admin subdomain is mapped — see backend/README.md).
+4. Custom domain: put `sumanmaliportfolio.site` on Cloudflare DNS, then `wrangler.jsonc`
+   routes attach the apex + `www` to this Worker on deploy. Point
+   `admin.sumanmaliportfolio.site` at the Cloud Run service `portfolio-admin` (domain
+   mapping / CNAME), not at the Worker.
+5. `public/_headers` sets the security headers (CSP, HSTS, `X-Content-Type-Options`,
    `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, COOP) and a one-year
    immutable cache for `/_astro/*` and `/remote/*`.
-5. For the admin's Publish button: Worker → Settings → Builds → **Deploy Hooks** (branch
+6. For the admin's Publish button: Worker → Settings → Builds → **Deploy Hooks** (branch
    `main`), and give its URL to the backend as `DEPLOY_HOOK_URL`.
 
 CSP note: scripts are `'self'` only (no inline scripts or handlers). Styles allow

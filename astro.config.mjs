@@ -2,8 +2,8 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Set SITE_URL to the production URL (Cloudflare Pages project or your own domain).
-const site = process.env.SITE_URL ?? 'https://myportfolio.sumanmali019.workers.dev';
+// Set SITE_URL to the production URL (custom domain or workers.dev fallback).
+const site = process.env.SITE_URL ?? 'https://sumanmaliportfolio.site';
 // Project Pages live under /<repo>/. Leave unset ('/') for Vercel and local preview.
 const base = process.env.BASE_PATH ?? '/';
 

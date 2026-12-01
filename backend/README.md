@@ -112,9 +112,15 @@ CONTENT_API_URL=http://localhost:8099 pnpm build
    sign-in variables (above) and `OPENAI_API_KEY`, the secrets via Secret Manager
    (`--set-secrets ADMIN_PASSWORD_HASH=…:latest,SESSION_SECRET=…:latest,OPENAI_API_KEY=…:latest`).
 3. In Cloudflare Workers, create a deploy hook (Worker → Settings → Builds → Deploy Hooks,
-   branch `main`) and use it as `DEPLOY_HOOK_URL`. Set `CONTENT_API_URL=<Cloud Run URL>` in
-   the Worker's build variables.
-4. Open the admin, edit, then **Publish**. The site rebuilds with your changes in about 1–2
+   branch `main`) and use it as `DEPLOY_HOOK_URL`. Set `CONTENT_API_URL` in the Worker's
+   build variables to `https://admin.sumanmaliportfolio.site` (or the Cloud Run URL until
+   that subdomain is live).
+4. Custom domains (zone `sumanmaliportfolio.site` on Cloudflare):
+   - Site: apex + `www` are Workers Custom Domains from `wrangler.jsonc` (deploy attaches them).
+   - Admin: map `admin.sumanmaliportfolio.site` to Cloud Run
+     `gcloud beta run domain-mappings create --service=portfolio-admin --domain=admin.sumanmaliportfolio.site --region=asia-south1`
+     then add the DNS records Google prints (usually a CNAME) in the Cloudflare DNS tab.
+5. Open the admin, edit, then **Publish**. The site rebuilds with your changes in about 1–2
    minutes.
 
 Outside Cloud Run, set `GOOGLE_APPLICATION_CREDENTIALS` to a service-account key. The browser

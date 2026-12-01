@@ -8,6 +8,12 @@
   // Serve on https://myportfolio.sumanmali019.workers.dev (and keep it on across deploys).
   "workers_dev": true,
   "preview_urls": true,
+  // Custom domain: add the zone in Cloudflare first, then deploy.
+  // Admin stays on admin.sumanmaliportfolio.site → Cloud Run (DNS only, not this Worker).
+  "routes": [
+    { "pattern": "sumanmaliportfolio.site", "custom_domain": true },
+    { "pattern": "www.sumanmaliportfolio.site", "custom_domain": true },
+  ],
   // Branch builds run `wrangler preview`, which needs this block (empty: same settings as production).
   "previews": {},
   "assets": {

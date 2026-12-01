@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://myportfolio.sumanmali019.workers.dev/sitemap-index.xml
+Sitemap: https://sumanmaliportfolio.site/sitemap-index.xml
