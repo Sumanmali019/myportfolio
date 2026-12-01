@@ -17,8 +17,12 @@ func main() {
 	fmt.Fprint(os.Stderr, "Password (12+ characters): ")
 	line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 	pw := strings.TrimRight(line, "\r\n")
-	if len(pw) < 12 {
-		fmt.Fprintln(os.Stderr, "\nUse at least 12 characters.")
+	switch n := len([]rune(pw)); {
+	case n == 0:
+		fmt.Fprintln(os.Stderr, "\nNo password received. Run with `docker run -it …` and type it, or pipe it in: 'your-password' | docker run -i …")
+		os.Exit(1)
+	case n < 12:
+		fmt.Fprintf(os.Stderr, "\nThat password has %d characters; use at least 12 (it protects a public admin).\n", n)
 		os.Exit(1)
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(pw), 12)
