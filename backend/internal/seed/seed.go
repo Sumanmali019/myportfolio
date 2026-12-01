@@ -66,3 +66,25 @@ func FromFile(ctx context.Context, path string, c *usecase.ContentService) (bool
 	}
 	return true, nil
 }
+
+// Resume seeds the CV from the bundle's "resume" when no CV has been saved yet.
+func Resume(ctx context.Context, path string, s *usecase.ResumeService) (bool, error) {
+	if ok, err := s.Exists(ctx); err != nil || ok {
+		return false, err
+	}
+	data, err := os.ReadFile(path)
+	if errors.Is(err, os.ErrNotExist) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	var b domain.Bundle
+	if err := json.Unmarshal(data, &b); err != nil {
+		return false, fmt.Errorf("seed %s: %w", path, err)
+	}
+	if b.Resume == nil {
+		return false, nil
+	}
+	return true, s.Seed(ctx, b.Resume)
+}

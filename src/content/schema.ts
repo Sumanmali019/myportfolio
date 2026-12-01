@@ -25,7 +25,8 @@ export const LinkSchema = z.object({
 export const ExperienceSchema = z.object({
   company: nonEmpty,
   role: nonEmpty,
-  period: nonEmpty,
+  /** Not shown on the site (the CV reads resume.ts); optional so the admin can leave it out. */
+  period: z.string().optional(),
   start: z.number().int().min(2000).max(2100),
   location: nonEmpty,
   apps: z.array(nonEmpty).default([]),
@@ -71,7 +72,7 @@ export const ProfileSchema = z.object({
   now: nonEmpty,
   writing: z.array(nonEmpty).min(1),
   education: z
-    .array(z.object({ school: nonEmpty, course: nonEmpty, period: nonEmpty, short: nonEmpty }))
+    .array(z.object({ school: nonEmpty, course: nonEmpty, period: nonEmpty, short: z.string().optional() }))
     .min(1),
   certifications: z.array(nonEmpty),
   contact: z.object({

@@ -189,6 +189,8 @@ type ContentService struct {
 	Projects   *Catalog[*domain.Project]
 	Apps       *Catalog[*domain.App]
 	Animations *AnimationService
+	// Resumes holds the CV; the bundle carries the published one (nil before the first publish).
+	Resumes Repository[*domain.Resume]
 }
 
 // Bundle returns everything the site needs, with a version that changes when content does.
@@ -211,6 +213,18 @@ func (s *ContentService) Bundle(ctx context.Context) (*domain.Bundle, error) {
 		return nil, err
 	}
 	latest := p.UpdatedAt
+	if s.Resumes != nil {
+		cv, err := s.Resumes.Get(ctx, ResumePublishedID)
+		switch {
+		case err == nil:
+			b.Resume = cv
+			if cv.PublishedAt != nil && cv.PublishedAt.After(latest) {
+				latest = *cv.PublishedAt
+			}
+		case !errors.Is(err, domain.ErrNotFound):
+			return nil, fmt.Errorf("resume: %w", err)
+		}
+	}
 	for _, t := range []func() []domain.Entity{
 		func() []domain.Entity { return toEntities(b.Companies) },
 		func() []domain.Entity { return toEntities(b.Projects) },

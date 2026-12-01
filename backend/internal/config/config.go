@@ -10,8 +10,8 @@ import (
 
 // Config is every setting, with defaults for local development.
 type Config struct {
-	// Addr to listen on: ADDR, else HOST:PORT. Locally 127.0.0.1 only: the admin has no login
-	// yet. Containers set HOST=0.0.0.0 (Cloud Run sets PORT).
+	// Addr to listen on: ADDR, else HOST:PORT (default 127.0.0.1). Containers set HOST=0.0.0.0
+	// (Cloud Run sets PORT).
 	Addr string
 	// Store: "file" (one JSON file, DataFile) or "firestore".
 	Store    string
@@ -38,6 +38,18 @@ type Config struct {
 	LogFormat   string
 	// ShutdownTimeout bounds graceful shutdown.
 	ShutdownTimeout time.Duration
+
+	// Admin sign-in: the one allowed email and its bcrypt password hash (`go run ./cmd/passwd`).
+	AdminEmail        string
+	AdminPasswordHash string
+	// SessionSecret signs sign-in cookies. Set it (any long random string) so sessions survive
+	// restarts and work across instances; empty: a random one per process.
+	SessionSecret string
+	SessionTTL    time.Duration
+
+	// OpenAI, for tailoring the CV to a job description. Empty key: tailoring is off.
+	OpenAIKey   string
+	OpenAIModel string
 }
 
 func env(key, def string) string {
@@ -66,6 +78,16 @@ func Load() (Config, error) {
 		SiteAssetsDir:   env("SITE_ASSETS_DIR", "../src/assets"),
 		LogFormat:       env("LOG_FORMAT", "text"),
 		ShutdownTimeout: 15 * time.Second,
+
+		AdminEmail:        strings.ToLower(env("ADMIN_EMAIL", "")),
+		AdminPasswordHash: env("ADMIN_PASSWORD_HASH", ""),
+		SessionSecret:     env("SESSION_SECRET", ""),
+		SessionTTL:        7 * 24 * time.Hour,
+		OpenAIKey:         env("OPENAI_API_KEY", ""),
+		OpenAIModel:       env("OPENAI_MODEL", "gpt-4.1"),
+	}
+	if d, err := time.ParseDuration(env("SESSION_TTL", "")); err == nil && d > 0 {
+		c.SessionTTL = d
 	}
 	if o := env("CORS_ORIGINS", ""); o != "" {
 		for _, s := range strings.Split(o, ",") {
@@ -73,6 +95,9 @@ func Load() (Config, error) {
 		}
 	}
 	var errs []error
+	if c.AdminPasswordHash != "" && !strings.HasPrefix(c.AdminPasswordHash, "$2") {
+		errs = append(errs, errors.New("ADMIN_PASSWORD_HASH must be a bcrypt hash (go run ./cmd/passwd)"))
+	}
 	switch c.Store {
 	case "file":
 	case "firestore":

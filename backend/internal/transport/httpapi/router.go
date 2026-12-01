@@ -20,6 +20,7 @@ type Services struct {
 	Media      *usecase.MediaService
 	Content    *usecase.ContentService
 	Publish    *usecase.PublishService
+	Resume     *usecase.ResumeService
 }
 
 // Options configure the router.
@@ -34,6 +35,8 @@ type Options struct {
 	Ready func(ctx context.Context) error
 	// CORSOrigins allowed to call the API from another origin.
 	CORSOrigins []string
+	// Auth signs the admin in. Nil: every admin route answers 401.
+	Auth *Authenticator
 }
 
 // NewRouter wires every route.
@@ -65,8 +68,16 @@ func NewRouter(s Services, o Options) http.Handler {
 		writeJSON(w, http.StatusOK, b)
 	})
 
-	// Admin API: every route behind Auth.
-	admin := guarded{mux: mux, wrap: Auth}
+	// Admin API: every route needs a signed-in session.
+	auth := o.Auth
+	if auth == nil {
+		auth = NewAuthenticator(AuthConfig{})
+	}
+	auth.mount(mux)
+	admin := guarded{mux: mux, wrap: auth.Middleware}
+	if s.Resume != nil {
+		mountResume(mux, admin, s.Resume)
+	}
 	admin.HandleFunc("GET /api/v1/admin/profile", func(w http.ResponseWriter, r *http.Request) {
 		p, err := s.Profile.Get(r.Context())
 		if err != nil {

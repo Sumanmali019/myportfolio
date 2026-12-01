@@ -50,7 +50,7 @@ type Education struct {
 	School string `json:"school"`
 	Course string `json:"course"`
 	Period string `json:"period"`
-	Short  string `json:"short"`
+	Short  string `json:"short,omitempty"`
 }
 
 // Contact links shown across the site.
@@ -96,7 +96,8 @@ func (p *Profile) Validate() error {
 		c.add("education", "add at least one school")
 	}
 	for i, e := range p.Education {
-		for f, v := range map[string]string{"school": e.School, "course": e.Course, "period": e.Period, "short": e.Short} {
+		// Short is optional: the site does not show it.
+		for f, v := range map[string]string{"school": e.School, "course": e.Course, "period": e.Period} {
 			c.required(fmt.Sprintf("education[%d].%s", i, f), v)
 		}
 	}
@@ -116,7 +117,7 @@ type Company struct {
 	ID         string   `json:"id"`
 	Company    string   `json:"company"`
 	Role       string   `json:"role"`
-	Period     string   `json:"period"`
+	Period     string   `json:"period,omitempty"`
 	Start      int      `json:"start"`
 	Location   string   `json:"location"`
 	Apps       []string `json:"apps"`
@@ -134,7 +135,7 @@ func (e *Company) Validate() error {
 	c.key("id", e.ID)
 	c.required("company", e.Company)
 	c.required("role", e.Role)
-	c.required("period", e.Period)
+	// Period is optional: the site does not show it (the CV reads src/content/resume.ts).
 	c.required("location", e.Location)
 	if e.Start < 2000 || e.Start > 2100 {
 		c.add("start", "year between 2000 and 2100")
@@ -425,4 +426,6 @@ type Bundle struct {
 	Projects   []*Project   `json:"projects"`
 	Apps       []*App       `json:"apps"`
 	Animations []*Animation `json:"animations"`
+	// Resume is the published CV (absent before the first publish).
+	Resume *Resume `json:"resume,omitempty"`
 }

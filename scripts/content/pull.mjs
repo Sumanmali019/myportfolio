@@ -15,6 +15,9 @@
  *    shelves; merged by src/content/remote.ts) and each chapter's monitor entries to
  *    src/content/remote-apps.json (the client's share; merged by src/content/showcase.ts).
  *
+ * 5. A CV published from the admin: GET {CONTENT_API_URL}/api/v1/resume.pdf is written over
+ *    public/resume.pdf, and its text replaces src/content/resume.ts (via remote.ts).
+ *
  * Without CONTENT_API_URL it does nothing: the site builds from its content files.
  */
 import { createHash } from 'node:crypto';
@@ -85,7 +88,18 @@ async function localCopy(url) {
 const bundle = await (await get(`${API}/api/v1/content`)).json();
 if (!bundle?.profile) throw new Error('content: the bundle has no profile');
 
-bundle.profile.contact.resume = await localCopy(bundle.profile.contact.resume);
+if (bundle.resume) {
+  // The CV published from the admin: its PDF replaces public/resume.pdf, which the site's
+  // "Download CV" serves; its text replaces src/content/resume.ts (remote.ts).
+  const pdf = Buffer.from(await (await get(`${API}/api/v1/resume.pdf`)).arrayBuffer());
+  if (pdf.subarray(0, 4).toString() !== '%PDF')
+    throw new Error('content: /api/v1/resume.pdf is not a PDF');
+  writeFileSync(resolve('public/resume.pdf'), pdf);
+  bundle.profile.contact.resume = '/resume.pdf';
+  console.log(`content: published CV (${Math.round(pdf.length / 1024)} KB PDF)`);
+} else {
+  bundle.profile.contact.resume = await localCopy(bundle.profile.contact.resume);
+}
 for (const p of bundle.projects) if (p.logo) p.logo = await localCopy(p.logo);
 for (const a of bundle.apps) {
   const s = a.showcase;

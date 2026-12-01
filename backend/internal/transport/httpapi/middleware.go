@@ -108,8 +108,3 @@ func CORS(origins []string) Middleware {
 		})
 	}
 }
-
-// Auth guards the admin API. There is no authentication yet: this is the seam where it goes
-// (e.g. verify a Firebase ID token from the Authorization header). Until then, run the admin
-// only on a private network or localhost.
-func Auth(next http.Handler) http.Handler { return next }

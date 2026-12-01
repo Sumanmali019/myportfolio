@@ -1,5 +1,6 @@
-// Package web embeds the admin UI (plain HTML, CSS and JavaScript: no build step) into the
-// binary.
+// Package web embeds the admin UI into the binary. Its source is web/admin-ui (React +
+// shadcn/ui); `make ui` (or the Dockerfile) builds it into web/admin, which is committed so
+// `go run` works without Node.
 package web
 
 import (

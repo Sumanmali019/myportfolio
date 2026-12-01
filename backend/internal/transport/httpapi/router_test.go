@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"mime/multipart"
 	"net/http"
+	"net/http/cookiejar"
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
@@ -13,6 +14,9 @@ import (
 	"testing/fstest"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
+	"github.com/sumanm/portfolio-admin/internal/adapter/pdf"
 	"github.com/sumanm/portfolio-admin/internal/adapter/repository/jsonfile"
 	"github.com/sumanm/portfolio-admin/internal/adapter/storage"
 	"github.com/sumanm/portfolio-admin/internal/domain"
@@ -48,18 +52,39 @@ func newServer(t *testing.T) (*httptest.Server, *fakePublisher) {
 			media),
 	}
 	pub := &fakePublisher{}
+	resumes := jsonfile.NewCollection[*domain.Resume](s, "resume")
+	content.Resumes = resumes
+	publish := usecase.NewPublishService(content, pub, jsonfile.NewCollection[*domain.Publish](s, "publishes"), clock, ids)
+	hash, _ := bcrypt.GenerateFromPassword([]byte(testPassword), bcrypt.MinCost)
 	srv.Config.Handler = httpapi.NewRouter(httpapi.Services{
 		Profile: content.Profile, Companies: content.Companies, Projects: content.Projects,
 		Apps: content.Apps, Animations: content.Animations, Media: media, Content: content,
-		Publish: usecase.NewPublishService(content, pub, jsonfile.NewCollection[*domain.Publish](s, "publishes"), clock, ids),
+		Publish: publish,
+		Resume: usecase.NewResumeService(resumes, jsonfile.NewCollection[*domain.TailoredResume](s, "tailored"),
+			pdf.Renderer{}, nil, publish, clock, ids),
 	}, httpapi.Options{
 		AdminUI:  fstest.MapFS{"index.html": {Data: []byte("<h1>admin</h1>")}},
 		MediaDir: filepath.Join(dir, "media"),
+		Auth: httpapi.NewAuthenticator(httpapi.AuthConfig{
+			Email: testEmail, PasswordHash: string(hash), Secret: "test-secret",
+		}),
 	})
 	srv.Start()
 	t.Cleanup(srv.Close)
+	// Every request goes through a client that keeps the session cookie; sign in.
+	jar, _ := cookiejar.New(nil)
+	http.DefaultClient.Jar = jar
+	t.Cleanup(func() { http.DefaultClient.Jar = nil })
+	if res, _ := do(t, "POST", srv.URL+"/api/v1/auth/login", map[string]string{"email": testEmail, "password": testPassword}); res.StatusCode != http.StatusOK {
+		t.Fatalf("login: %d", res.StatusCode)
+	}
 	return srv, pub
 }
+
+const (
+	testEmail    = "admin@example.com"
+	testPassword = "correct horse battery staple"
+)
 
 func do(t *testing.T, method, url string, body any) (*http.Response, map[string]any) {
 	t.Helper()

@@ -1,7 +1,7 @@
 # Local admin: `docker compose up --build`, then open http://localhost:8099
 # Settings come from .env (STORE / BLOB: local files by default, or Firestore + Firebase Storage
-# with FIREBASE_KEY_FILE pointing at a service-account key). Bound to localhost only: there
-# is no login yet.
+# with FIREBASE_KEY_FILE pointing at a service-account key). Sign-in: ADMIN_EMAIL and
+# ADMIN_PASSWORD_HASH in .env. Bound to localhost.
 services:
   admin:
     build: .
