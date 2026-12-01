@@ -72,7 +72,14 @@ export const ProfileSchema = z.object({
   now: nonEmpty,
   writing: z.array(nonEmpty).min(1),
   education: z
-    .array(z.object({ school: nonEmpty, course: nonEmpty, period: nonEmpty, short: z.string().optional() }))
+    .array(
+      z.object({
+        school: nonEmpty,
+        course: nonEmpty,
+        period: nonEmpty,
+        short: z.string().optional(),
+      }),
+    )
     .min(1),
   certifications: z.array(nonEmpty),
   contact: z.object({

@@ -77,11 +77,26 @@ interface Props {
 }
 
 export const RichText = forwardRef<RichTextHandle, Props>(function RichText(
-  { value, onChange, placeholder, multiline, onEnter, onEmptyBackspace, invalid, className, ariaLabel },
+  {
+    value,
+    onChange,
+    placeholder,
+    multiline,
+    onEnter,
+    onEmptyBackspace,
+    invalid,
+    className,
+    ariaLabel,
+  },
   ref,
 ) {
   const [linkOpen, setLinkOpen] = useState(false);
-  const handlers = useRef({ onEnter, onEmptyBackspace, onChange, openLink: () => setLinkOpen(true) });
+  const handlers = useRef({
+    onEnter,
+    onEmptyBackspace,
+    onChange,
+    openLink: () => setLinkOpen(true),
+  });
   handlers.current = { onEnter, onEmptyBackspace, onChange, openLink: () => setLinkOpen(true) };
 
   const keys = Extension.create({
@@ -114,7 +129,12 @@ export const RichText = forwardRef<RichTextHandle, Props>(function RichText(
       Paragraph,
       Text,
       History,
-      Link.configure({ openOnClick: false, autolink: true, linkOnPaste: true, protocols: ['mailto'] }),
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+        protocols: ['mailto'],
+      }),
       Placeholder.configure({ placeholder: placeholder ?? '' }),
       keys,
     ],
@@ -127,7 +147,8 @@ export const RichText = forwardRef<RichTextHandle, Props>(function RichText(
         'aria-multiline': String(!!multiline),
       },
       // Paste as plain text (links are kept by the Link extension's paste rule).
-      transformPastedHTML: (html) => html.replace(/<(\/?)(b|strong|i|em|u|s|mark|code|h\d)\b[^>]*>/gi, ''),
+      transformPastedHTML: (html) =>
+        html.replace(/<(\/?)(b|strong|i|em|u|s|mark|code|h\d)\b[^>]*>/gi, ''),
     },
     onUpdate: ({ editor }) => handlers.current.onChange(toMarkdown(editor.getJSON(), !!multiline)),
   });
@@ -154,7 +175,10 @@ export const RichText = forwardRef<RichTextHandle, Props>(function RichText(
             className,
           )}
         >
-          <EditorContent editor={editor} className="cv-rich px-3 py-2 pr-9 text-sm leading-relaxed" />
+          <EditorContent
+            editor={editor}
+            className="cv-rich px-3 py-2 pr-9 text-sm leading-relaxed"
+          />
           <button
             type="button"
             tabIndex={-1}
@@ -192,7 +216,14 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
     if (current) chain.extendMarkRange('link').setLink({ href }).run();
     else if (!empty) chain.setLink({ href }).run();
     else if (text.trim())
-      chain.insertContent({ type: 'text', text: text.trim(), marks: [{ type: 'link', attrs: { href } }] }).insertContent(' ').run();
+      chain
+        .insertContent({
+          type: 'text',
+          text: text.trim(),
+          marks: [{ type: 'link', attrs: { href } }],
+        })
+        .insertContent(' ')
+        .run();
     close();
   };
 
@@ -205,13 +236,24 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
       }}
     >
       <p className="text-sm font-medium">{current ? 'Edit link' : 'Add link'}</p>
-      {!current && empty && <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Text to show, e.g. QOMIX" />}
+      {!current && empty && (
+        <Input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Text to show, e.g. QOMIX"
+        />
+      )}
       {!current && !empty && (
         <p className="truncate text-xs text-muted-foreground">
           On “<span className="text-foreground">{selected}</span>”
         </p>
       )}
-      <Input ref={urlRef} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://… or an email" />
+      <Input
+        ref={urlRef}
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+        placeholder="https://… or an email"
+      />
       <div className="flex items-center justify-between gap-2">
         <div className="flex gap-1">
           {current && (
@@ -236,7 +278,11 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
             </>
           )}
         </div>
-        <Button type="submit" size="sm" disabled={!url.trim() || (!current && empty && !text.trim())}>
+        <Button
+          type="submit"
+          size="sm"
+          disabled={!url.trim() || (!current && empty && !text.trim())}
+        >
           {current ? 'Update' : 'Add link'}
         </Button>
       </div>

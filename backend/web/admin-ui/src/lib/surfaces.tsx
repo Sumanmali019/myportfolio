@@ -37,52 +37,62 @@ export const SURFACES: Record<Surface, { label: string; icon: LucideIcon; detail
   tab: {
     label: 'Browser tab',
     icon: PanelTop,
-    detail: 'The page title in the browser tab, and the title of link previews when someone shares your site (WhatsApp, LinkedIn…).',
+    detail:
+      'The page title in the browser tab, and the title of link previews when someone shares your site (WhatsApp, LinkedIn…).',
   },
   google: {
     label: 'Google & link previews',
     icon: Search,
-    detail: 'Not on screen: the description Google shows under your site in search results, link-preview text, and the hidden page text screen readers read.',
+    detail:
+      'Not on screen: the description Google shows under your site in search results, link-preview text, and the hidden page text screen readers read.',
   },
   cvMore: {
     label: 'CV popup · More',
     icon: ScrollText,
-    detail: 'The “See my CV” popup over the journey: the folded “More” part under the CV (about you, apps, projects, learning). Also the page people see without JavaScript.',
+    detail:
+      'The “See my CV” popup over the journey: the folded “More” part under the CV (about you, apps, projects, learning). Also the page people see without JavaScript.',
   },
   cv: {
     label: 'CV (PDF & popup)',
     icon: FileText,
-    detail: 'Your CV: the downloadable PDF and the “See my CV” popup on the site. Edited in the CV builder.',
+    detail:
+      'Your CV: the downloadable PDF and the “See my CV” popup on the site. Edited in the CV builder.',
   },
   departures: {
     label: 'Departures board',
     icon: Mail,
-    detail: 'The last chapter: the airport departures board with your contact rows (email, LinkedIn, GitHub, Résumé).',
+    detail:
+      'The last chapter: the airport departures board with your contact rows (email, LinkedIn, GitHub, Résumé).',
   },
   download: {
     label: '“Download CV” button',
     icon: Download,
-    detail: 'The file people get from “Download CV” in the CV popup and from the Résumé row on the departures board.',
+    detail:
+      'The file people get from “Download CV” in the CV popup and from the Résumé row on the departures board.',
   },
   offer: {
     label: 'Graduation · offer letter',
     icon: BadgeCheck,
-    detail: 'The Graduation chapter: the offer letter that rises into view (“the role of … in …”). Uses your earliest job only.',
+    detail:
+      'The Graduation chapter: the offer letter that rises into view (“the role of … in …”). Uses your earliest job only.',
   },
   liveCards: {
     label: '“See it live” cards',
     icon: Link2,
-    detail: 'The row of cards that slides up at the end of a chapter, each linking to the live app or site (name, short line, logo, button).',
+    detail:
+      'The row of cards that slides up at the end of a chapter, each linking to the live app or site (name, short line, logo, button).',
   },
   phones: {
     label: 'Desk phone cards',
     icon: Smartphone,
-    detail: 'The app cards on the phones on your desk in the app chapters (name, summary, your role, the downloads badge).',
+    detail:
+      'The app cards on the phones on your desk in the app chapters (name, summary, your role, the downloads badge).',
   },
   monitor: {
     label: 'Desk monitor',
     icon: MonitorPlay,
-    detail: 'The big monitor in the app chapters: the logo and about text, the screenshots one by one with captions, then the app going live.',
+    detail:
+      'The big monitor in the app chapters: the logo and about text, the screenshots one by one with captions, then the app going live.',
   },
   odometer: {
     label: 'Downloads counter',
@@ -92,7 +102,8 @@ export const SURFACES: Record<Surface, { label: string; icon: LucideIcon; detail
   chapterLink: {
     label: 'Chapter link button',
     icon: Sparkles,
-    detail: 'An “Open …” button shown over the project’s own chapter (Open source, The Quiet Shelf, Khyaati).',
+    detail:
+      'An “Open …” button shown over the project’s own chapter (Open source, The Quiet Shelf, Khyaati).',
   },
 };
 

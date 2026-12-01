@@ -29,10 +29,7 @@
         "short": "Scaler 2023–25"
       }
     ],
-    "certifications": [
-      "HackerRank Java (Basic)",
-      "HackerRank Problem Solving (Basic)"
-    ],
+    "certifications": ["HackerRank Java (Basic)", "HackerRank Problem Solving (Basic)"],
     "contact": {
       "email": "sumanmali019@gmail.com",
       "linkedin": "https://www.linkedin.com/in/suman-mali-3408981ab/",
@@ -48,19 +45,8 @@
       "period": "May 2024 – Present",
       "start": 2024,
       "location": "Remote",
-      "apps": [
-        "Klass Online (Google Play)",
-        "Ayantra (Google Play)",
-        "DocPharma",
-        "MeritHyre"
-      ],
-      "stack": [
-        "AWS",
-        "Java",
-        "GenAI",
-        "Next.js",
-        "Azure DevOps"
-      ],
+      "apps": ["Klass Online (Google Play)", "Ayantra (Google Play)", "DocPharma", "MeritHyre"],
+      "stack": ["AWS", "Java", "GenAI", "Next.js", "Azure DevOps"],
       "highlights": [
         "Leads delivery across cloud, AI and mobile projects",
         "Code reviews, mentoring and architecture alignment"
@@ -73,14 +59,8 @@
       "period": "Sep 2023 – Nov 2023",
       "start": 2023,
       "location": "Hyderabad",
-      "apps": [
-        "BeWorld",
-        "Current Affairs Daily GK"
-      ],
-      "stack": [
-        "Flutter",
-        "Codemagic"
-      ],
+      "apps": ["BeWorld", "Current Affairs Daily GK"],
+      "stack": ["Flutter", "Codemagic"],
       "highlights": [
         "Testing time −50%",
         "Test coverage +40%",
@@ -95,16 +75,9 @@
       "period": "Jan 2022 – Oct 2023",
       "start": 2022,
       "location": "Kolkata",
-      "apps": [
-        "QOMIX"
-      ],
-      "stack": [
-        "Integration testing",
-        "Performance testing"
-      ],
-      "highlights": [
-        "System integration & performance testing for QOMIX"
-      ]
+      "apps": ["QOMIX"],
+      "stack": ["Integration testing", "Performance testing"],
+      "highlights": ["System integration & performance testing for QOMIX"]
     }
   ],
   "projects": [
@@ -113,12 +86,7 @@
       "name": "The Quiet Shelf",
       "url": "https://thequietshelf.art",
       "summary": "A reading community with recommendations and Currently Reading / Read Later / Completed lists.",
-      "stack": [
-        "Python",
-        "FastAPI",
-        "React",
-        "Tailwind CSS"
-      ],
+      "stack": ["Python", "FastAPI", "React", "Tailwind CSS"],
       "logo": "asset:apps/quietshelf-logo.webp"
     },
     {
@@ -126,14 +94,7 @@
       "name": "Khyaati Prakashan",
       "url": "https://khyaatiprakashan.store",
       "summary": "Author Portal, Admin Portal and Book Marketplace for a publishing house.",
-      "stack": [
-        "Go",
-        "REST APIs",
-        "RBAC",
-        "React",
-        "Tailwind CSS",
-        "Google Cloud"
-      ],
+      "stack": ["Go", "REST APIs", "RBAC", "React", "Tailwind CSS", "Google Cloud"],
       "logo": "asset:apps/khyaati-logo.webp"
     },
     {
@@ -141,20 +102,14 @@
       "name": "Flutter open-source contribution",
       "url": "https://github.com/flutter/samples/pull/2293",
       "summary": "Bug fix in a Flutter sample app — reviewed and merged into the official Flutter repository.",
-      "stack": [
-        "Flutter",
-        "Dart"
-      ]
+      "stack": ["Flutter", "Dart"]
     },
     {
       "id": "sse-repo",
       "name": "SSE vs WebSockets streaming chat",
       "url": "https://github.com/your-username/sse-vs-websockets-chat",
       "summary": "Boilerplate comparing Server-Sent Events and WebSockets for streaming AI chat.",
-      "stack": [
-        "Python",
-        "FastAPI"
-      ]
+      "stack": ["Python", "FastAPI"]
     }
   ],
   "apps": [
@@ -172,12 +127,7 @@
       "showcase": {
         "logo": "asset:apps/qomix-logo.webp",
         "about": "A comic-reading app from Auteur with an all-star line-up of creators. At Cloudcraftz, I wrote its system-integration and performance test suites in Flutter, keeping the feed and reader fast and stable.",
-        "stack": [
-          "Flutter",
-          "Dart",
-          "Integration tests",
-          "Performance tests"
-        ],
+        "stack": ["Flutter", "Dart", "Integration tests", "Performance tests"],
         "shots": [
           {
             "url": "asset:apps/qomix-1.webp",
@@ -219,12 +169,7 @@
       "showcase": {
         "logo": "asset:apps/ten90-logo.webp",
         "about": "An exam app for teachers: set the answer key, print OMR bubble sheets, scan the students’ sheets with the phone camera and get graded reports in seconds.",
-        "stack": [
-          "Flutter",
-          "Dart",
-          "OMR scanning",
-          "PDF export"
-        ],
+        "stack": ["Flutter", "Dart", "OMR scanning", "PDF export"],
         "shots": [
           {
             "url": "asset:apps/ten90-1.webp",
@@ -265,12 +210,7 @@
       "showcase": {
         "logo": "asset:apps/beworld-logo.webp",
         "about": "A Bengali social hub with 500K+ downloads: a social feed plus mini apps for news (Khobor), games and an AI assistant. I built features in Flutter and set up Codemagic CI/CD to both stores.",
-        "stack": [
-          "Flutter",
-          "Riverpod",
-          "Codemagic CI/CD",
-          "Firebase"
-        ],
+        "stack": ["Flutter", "Riverpod", "Codemagic CI/CD", "Firebase"],
         "shots": [
           {
             "url": "asset:apps/beworld-1.webp",
@@ -313,12 +253,7 @@
       "showcase": {
         "logo": "asset:apps/cadgk-logo.webp",
         "about": "A daily current-affairs and GK app for exam aspirants, with 50K+ downloads: news tagged by exam, revision capsules and practice quizzes, in English and Hindi.",
-        "stack": [
-          "Flutter",
-          "Dart",
-          "REST APIs",
-          "Localisation"
-        ],
+        "stack": ["Flutter", "Dart", "REST APIs", "Localisation"],
         "shots": [
           {
             "url": "asset:apps/cadgk-1.webp",
@@ -357,12 +292,7 @@
       "showcase": {
         "logo": "asset:apps/docpharma-logo.webp",
         "about": "India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.",
-        "stack": [
-          "Next.js",
-          "React",
-          "FastAPI",
-          "Docker"
-        ],
+        "stack": ["Next.js", "React", "FastAPI", "Docker"],
         "shots": [
           {
             "url": "asset:apps/docpharma-1.webp",
@@ -403,12 +333,7 @@
       "showcase": {
         "logo": "asset:apps/klass-logo.webp",
         "about": "An app to learn or teach any skill live, built for a client in Qatar. As Tech Lead, I shipped the Flutter app, the FastAPI booking backend and its Docker setup.",
-        "stack": [
-          "Flutter",
-          "FastAPI",
-          "PostgreSQL",
-          "Docker"
-        ],
+        "stack": ["Flutter", "FastAPI", "PostgreSQL", "Docker"],
         "shots": [
           {
             "url": "asset:apps/klass-1.webp",
@@ -449,13 +374,7 @@
       "showcase": {
         "logo": "asset:apps/ayantra-logo.webp",
         "about": "A calmer way to navigate life: AI reflections on your situations, the phases you go through and the people in them, with end-to-end encrypted conversations.",
-        "stack": [
-          "Flutter",
-          "FastAPI",
-          "LLMs",
-          "E2E encryption",
-          "Docker"
-        ],
+        "stack": ["Flutter", "FastAPI", "LLMs", "E2E encryption", "Docker"],
         "shots": [
           {
             "url": "asset:apps/ayantra-1.webp",
@@ -494,13 +413,7 @@
       "showcase": {
         "logo": "asset:apps/merithyre-logo.webp",
         "about": "AI-led interviews and a recruiting assistant: campaigns, candidate scores and an LLM interview agent, with Twilio SMS (A2P 10DLC) to reach candidates.",
-        "stack": [
-          "Next.js",
-          "Python",
-          "LLMs",
-          "Twilio",
-          "Redis"
-        ],
+        "stack": ["Next.js", "Python", "LLMs", "Twilio", "Redis"],
         "shots": [
           {
             "url": "asset:apps/merithyre-1.webp",
@@ -607,14 +520,7 @@
     "skills": [
       {
         "name": "Programming Languages",
-        "items": [
-          "Python",
-          "Java",
-          "JavaScript",
-          "CSS",
-          "HTML",
-          "TypeScript"
-        ]
+        "items": ["Python", "Java", "JavaScript", "CSS", "HTML", "TypeScript"]
       },
       {
         "name": "Libraries and Frameworks",

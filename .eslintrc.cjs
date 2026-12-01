@@ -42,5 +42,7 @@ module.exports = {
     'playwright-report/',
     'test-results/',
     '.lighthouseci/',
+    // The admin (Go API + React UI) is its own project, checked by gofmt/go vet and tsc.
+    'backend/',
   ],
 };

@@ -113,13 +113,47 @@ export function CompanyEditor({ id }: { id: string }) {
       {...COMPANIES}
       id={id}
       title={(c) => c.company}
-      blank={() => ({ id: '', company: '', role: '', start: new Date().getFullYear(), location: '', period: '', apps: [], stack: [], highlights: [] })}
+      blank={() => ({
+        id: '',
+        company: '',
+        role: '',
+        start: new Date().getFullYear(),
+        location: '',
+        period: '',
+        apps: [],
+        stack: [],
+        highlights: [],
+      })}
       form={(d, isNew) => (
         <Section title="Job">
-          <NameAndId d={d} isNew={isNew} nameLabel="Company" namePath="company" shows={['google']} />
-          <TextField d={d} path="role" label="Role" shows={['offer']} placeholder="e.g. Software Engineer" hint="Only your earliest job’s role and location appear (in the offer letter)." />
-          <TextField d={d} path="location" label="Location" shows={['offer']} placeholder="e.g. Kolkata" />
-          <NumberField d={d} path="start" label="Start year" hint="Orders your jobs: the earliest is your first offer." />
+          <NameAndId
+            d={d}
+            isNew={isNew}
+            nameLabel="Company"
+            namePath="company"
+            shows={['google']}
+          />
+          <TextField
+            d={d}
+            path="role"
+            label="Role"
+            shows={['offer']}
+            placeholder="e.g. Software Engineer"
+            hint="Only your earliest job’s role and location appear (in the offer letter)."
+          />
+          <TextField
+            d={d}
+            path="location"
+            label="Location"
+            shows={['offer']}
+            placeholder="e.g. Kolkata"
+          />
+          <NumberField
+            d={d}
+            path="start"
+            label="Start year"
+            hint="Orders your jobs: the earliest is your first offer."
+          />
         </Section>
       )}
     />
@@ -164,14 +198,27 @@ export function ProjectEditor({ id }: { id: string }) {
           title="Project"
           action={
             d.value.url ? (
-              <a href={d.value.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+              <a
+                href={d.value.url}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+              >
                 Open <ExternalLink className="size-3.5" />
               </a>
             ) : undefined
           }
         >
           <NameAndId d={d} isNew={isNew} shows={['liveCards', 'cvMore', 'chapterLink']} />
-          <TextField d={d} path="url" type="url" label="Link" shows={['liveCards', 'cvMore', 'chapterLink']} wide placeholder="https://…" />
+          <TextField
+            d={d}
+            path="url"
+            type="url"
+            label="Link"
+            shows={['liveCards', 'cvMore', 'chapterLink']}
+            wide
+            placeholder="https://…"
+          />
           <TextAreaField
             d={d}
             path="summary"
@@ -183,12 +230,30 @@ export function ProjectEditor({ id }: { id: string }) {
                 d={d}
                 path="summary"
                 kind="project-summary"
-                context={() => ({ name: d.value.name, link: d.value.url, stack: (d.value.stack ?? []).join(', ') })}
+                context={() => ({
+                  name: d.value.name,
+                  link: d.value.url,
+                  stack: (d.value.stack ?? []).join(', '),
+                })}
               />
             }
           />
-          <TagsField d={d} path="stack" label="Tech stack" shows={['liveCards']} hint="The first three appear under the name on its card." placeholder="Flutter, Firebase…" />
-          <MediaField d={d} path="logo" label="Logo" shows={['liveCards']} folder="projects" optional />
+          <TagsField
+            d={d}
+            path="stack"
+            label="Tech stack"
+            shows={['liveCards']}
+            hint="The first three appear under the name on its card."
+            placeholder="Flutter, Firebase…"
+          />
+          <MediaField
+            d={d}
+            path="logo"
+            label="Logo"
+            shows={['liveCards']}
+            folder="projects"
+            optional
+          />
         </Section>
       )}
     />

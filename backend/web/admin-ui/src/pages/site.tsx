@@ -18,10 +18,27 @@ import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Confirm, PageError, PageHeader, PageLoading } from '@/components/page';
 import { PublishButton } from '@/components/shell';
-import { api, errorMessage, getList, upload, type Animation, type App, type Media, type Project, type PublishRecord } from '@/lib/api';
+import {
+  api,
+  errorMessage,
+  getList,
+  upload,
+  type Animation,
+  type App,
+  type Media,
+  type Project,
+  type PublishRecord,
+} from '@/lib/api';
 import { formatCount } from '@/lib/content';
 import { useLoad } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
@@ -140,11 +157,14 @@ export function OverviewPage() {
           <CardContent className="space-y-3 text-sm">
             {noLink.length === 0 && noDownloads.length === 0 && (
               <p className="flex items-center gap-2 text-muted-foreground">
-                <CheckCircle2 className="size-4 text-success" /> Every app has a link and a download figure.
+                <CheckCircle2 className="size-4 text-success" /> Every app has a link and a download
+                figure.
               </p>
             )}
             {noLink.length > 0 && <Todo label="No store or website link" apps={noLink} />}
-            {noDownloads.length > 0 && <Todo label="No download count or badge" apps={noDownloads} />}
+            {noDownloads.length > 0 && (
+              <Todo label="No download count or badge" apps={noDownloads} />
+            )}
           </CardContent>
         </Card>
       </div>
@@ -181,14 +201,22 @@ export function PublishPage() {
       actions={<PublishButton />}
     />
   );
-  if (error) return <>{header}<PageError error={error} retry={reload} /></>;
+  if (error)
+    return (
+      <>
+        {header}
+        <PageError error={error} retry={reload} />
+      </>
+    );
   if (!data) return <PageLoading />;
   return (
     <>
       {header}
       <Card className="py-0">
         {data.length === 0 ? (
-          <CardContent className="py-12 text-center text-sm text-muted-foreground">No publishes yet.</CardContent>
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            No publishes yet.
+          </CardContent>
         ) : (
           <Table>
             <TableHeader>
@@ -205,7 +233,9 @@ export function PublishPage() {
                     <PublishStatus p={p} />
                   </TableCell>
                   <TableCell title={new Date(p.at).toLocaleString()}>{when(p.at)}</TableCell>
-                  <TableCell className="pr-6 whitespace-normal text-muted-foreground">{p.message || '—'}</TableCell>
+                  <TableCell className="pr-6 whitespace-normal text-muted-foreground">
+                    {p.message || '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -214,7 +244,12 @@ export function PublishPage() {
       </Card>
       <p className="mt-3 text-xs text-muted-foreground">
         The site builds from{' '}
-        <a className="underline underline-offset-2" href="/api/v1/content" target="_blank" rel="noopener">
+        <a
+          className="underline underline-offset-2"
+          href="/api/v1/content"
+          target="_blank"
+          rel="noopener"
+        >
           /api/v1/content
         </a>
         .
@@ -327,7 +362,13 @@ export function MediaPage() {
                     >
                       <Copy />
                     </Button>
-                    <Button size="icon" variant="ghost" className="size-7 hover:text-destructive" aria-label="Delete" onClick={() => setDeleting(m)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="size-7 hover:text-destructive"
+                      aria-label="Delete"
+                      onClick={() => setDeleting(m)}
+                    >
                       <Trash2 />
                     </Button>
                   </div>

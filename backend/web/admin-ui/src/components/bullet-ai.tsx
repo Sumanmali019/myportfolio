@@ -10,7 +10,8 @@ import type { Draft } from '@/lib/hooks';
 const words = (s: string) => plain(s).trim().split(/\s+/).filter(Boolean).length;
 
 /** Enough to write a bullet from: three words and a dozen characters (the server checks the same). */
-export const enoughContext = (notes: string) => plain(notes).trim().length >= 12 && words(notes) >= 3;
+export const enoughContext = (notes: string) =>
+  plain(notes).trim().length >= 12 && words(notes) >= 3;
 
 /**
  * The "✨ Write with AI" button and its popover: three suggestions to pick from. Disabled, with
@@ -47,7 +48,8 @@ export function AiSuggest({
     try {
       const out = await fetchOptions();
       setOptions(out);
-      if (!out.length) setError('No usable suggestion this time. Try again, or add a little more detail.');
+      if (!out.length)
+        setError('No usable suggestion this time. Try again, or add a little more detail.');
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -60,7 +62,11 @@ export function AiSuggest({
       type="button"
       size={showLabel ? 'sm' : 'icon'}
       variant="ghost"
-      className={showLabel ? 'h-7 gap-1 px-2 text-xs text-primary hover:text-primary disabled:text-muted-foreground' : 'size-8 text-primary hover:text-primary disabled:text-muted-foreground'}
+      className={
+        showLabel
+          ? 'h-7 gap-1 px-2 text-xs text-primary hover:text-primary disabled:text-muted-foreground'
+          : 'size-8 text-primary hover:text-primary disabled:text-muted-foreground'
+      }
       aria-label={label}
       disabled={!ready}
     >
@@ -101,7 +107,11 @@ export function AiSuggest({
         <div className="max-h-[60vh] space-y-2 overflow-y-auto p-3">
           {notes.trim() && (
             <p className="px-1 text-xs text-muted-foreground">
-              From your notes: <span className="text-foreground">“{plain(notes).slice(0, 160)}{plain(notes).length > 160 ? '…' : ''}”</span>
+              From your notes:{' '}
+              <span className="text-foreground">
+                “{plain(notes).slice(0, 160)}
+                {plain(notes).length > 160 ? '…' : ''}”
+              </span>
             </p>
           )}
           {busy && !options.length && (
@@ -109,7 +119,11 @@ export function AiSuggest({
               <Loader2 className="size-4 animate-spin" /> Writing three options…
             </div>
           )}
-          {error && <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
+          {error && (
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {error}
+            </p>
+          )}
           {options.map((o, k) => (
             <button
               key={k}
@@ -128,7 +142,10 @@ export function AiSuggest({
               </span>
             </button>
           ))}
-          <p className="px-1 pt-1 text-[11px] text-muted-foreground">Uses only what you wrote here — it won’t add numbers you didn’t give. Check it reads true before saving.</p>
+          <p className="px-1 pt-1 text-[11px] text-muted-foreground">
+            Uses only what you wrote here — it won’t add numbers you didn’t give. Check it reads
+            true before saving.
+          </p>
         </div>
       </PopoverContent>
     </Popover>
@@ -142,13 +159,25 @@ function context(d: Draft<any>, path: string) {
   const parentPath = path.replace(/\.points$/, '');
   const parent = (d.get<Record<string, string>>(parentPath) ?? {}) as Record<string, string>;
   const section = path.split('.')[0]!;
-  if (section === 'experience') return { section, title: parent.title ?? '', organisation: parent.company ?? '' };
-  if (section === 'projects') return { section, title: parent.name ?? '', organisation: parent.role ?? '' };
+  if (section === 'experience')
+    return { section, title: parent.title ?? '', organisation: parent.company ?? '' };
+  if (section === 'projects')
+    return { section, title: parent.name ?? '', organisation: parent.role ?? '' };
   return { section: 'custom', title: parent.title ?? '', organisation: '' };
 }
 
 /** ✨ on a CV bullet: rough notes become three finished bullets. */
-export function BulletAI({ d, path, index, onPick }: { d: Draft<any>; path: string; index: number; onPick: (text: string) => void }) {
+export function BulletAI({
+  d,
+  path,
+  index,
+  onPick,
+}: {
+  d: Draft<any>;
+  path: string;
+  index: number;
+  onPick: (text: string) => void;
+}) {
   const items = (d.get<string[]>(path) ?? []) as string[];
   const notes = items[index] ?? '';
   return (
@@ -173,7 +202,13 @@ export function BulletAI({ d, path, index, onPick }: { d: Draft<any>; path: stri
 
 /* ------------------------------------------------------------------ descriptions */
 
-export type TextKind = 'app-summary' | 'app-about' | 'project-summary' | 'profile-intro' | 'profile-about' | 'cv-summary';
+export type TextKind =
+  | 'app-summary'
+  | 'app-about'
+  | 'project-summary'
+  | 'profile-intro'
+  | 'profile-about'
+  | 'cv-summary';
 
 /**
  * ✨ on a description field: writes it from the field's notes and the other fields
@@ -193,7 +228,9 @@ export function AiTextButton({
   context: () => Record<string, string | undefined>;
 }) {
   const notes = ((d.get<string>(path) ?? '') as string).trim();
-  const facts = Object.fromEntries(Object.entries(ctx()).filter(([, v]) => v && v.trim())) as Record<string, string>;
+  const facts = Object.fromEntries(
+    Object.entries(ctx()).filter(([, v]) => v && v.trim()),
+  ) as Record<string, string>;
   const total = words(notes) + Object.values(facts).reduce((n, v) => n + words(v), 0);
   const ready = total >= 6 && (words(notes) >= 3 || !!facts.name);
   return (
@@ -204,7 +241,15 @@ export function AiTextButton({
       showLabel
       label={notes ? 'Improve with AI' : 'Write with AI'}
       title={notes ? 'Improve with AI' : 'Write with AI'}
-      fetchOptions={async () => (await api<{ options: string[] }>('POST', '/api/v1/admin/ai/text', { kind, notes, context: facts })).options}
+      fetchOptions={async () =>
+        (
+          await api<{ options: string[] }>('POST', '/api/v1/admin/ai/text', {
+            kind,
+            notes,
+            context: facts,
+          })
+        ).options
+      }
       onPick={(v) => d.set(path, v)}
     />
   );

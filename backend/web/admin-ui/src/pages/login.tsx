@@ -11,7 +11,13 @@ export interface Session {
   expires: string;
 }
 
-export function LoginPage({ onSignedIn, expired }: { onSignedIn: (s: Session) => void; expired?: boolean }) {
+export function LoginPage({
+  onSignedIn,
+  expired,
+}: {
+  onSignedIn: (s: Session) => void;
+  expired?: boolean;
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
@@ -47,7 +53,11 @@ export function LoginPage({ onSignedIn, expired }: { onSignedIn: (s: Session) =>
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Sign in</CardTitle>
-            <CardDescription>{expired ? 'Your session ended. Sign in again to continue.' : 'Use your admin email and password.'}</CardDescription>
+            <CardDescription>
+              {expired
+                ? 'Your session ended. Sign in again to continue.'
+                : 'Use your admin email and password.'}
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={submit} className="space-y-4">
@@ -87,7 +97,10 @@ export function LoginPage({ onSignedIn, expired }: { onSignedIn: (s: Session) =>
                 </div>
               </div>
               {error && (
-                <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                <p
+                  role="alert"
+                  className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                >
                   {error}
                 </p>
               )}

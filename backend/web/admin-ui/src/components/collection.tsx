@@ -1,5 +1,13 @@
 import { useState, type ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, MoreHorizontal, Plus, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ChevronRight,
+  MoreHorizontal,
+  Plus,
+  Trash2,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -74,27 +82,45 @@ export function CollectionList<T extends Item>({
       }
     />
   );
-  if (error) return <>{header}<PageError error={error} retry={reload} /></>;
+  if (error)
+    return (
+      <>
+        {header}
+        <PageError error={error} retry={reload} />
+      </>
+    );
   if (!data) return <PageLoading />;
 
   return (
     <>
       {header}
       {data.length === 0 ? (
-        <Card className="items-center py-16 text-center text-sm text-muted-foreground">{empty}</Card>
+        <Card className="items-center py-16 text-center text-sm text-muted-foreground">
+          {empty}
+        </Card>
       ) : (
         <Card className="gap-0 divide-y overflow-hidden py-0">
           {data.map((it, i) => {
             const r = row(it);
             return (
-              <div key={it.id} className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
-                <a href={`#/${path}/${encodeURIComponent(it.id)}`} className="flex min-w-0 flex-1 items-center gap-3">
+              <div
+                key={it.id}
+                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40"
+              >
+                <a
+                  href={`#/${path}/${encodeURIComponent(it.id)}`}
+                  className="flex min-w-0 flex-1 items-center gap-3"
+                >
                   {r.lead}
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{r.title}</p>
                     {r.sub && <p className="truncate text-sm text-muted-foreground">{r.sub}</p>}
                   </div>
-                  {r.side && <div className="hidden shrink-0 flex-wrap justify-end gap-1.5 sm:flex">{r.side}</div>}
+                  {r.side && (
+                    <div className="hidden shrink-0 flex-wrap justify-end gap-1.5 sm:flex">
+                      {r.side}
+                    </div>
+                  )}
                 </a>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
@@ -159,7 +185,13 @@ export function CollectionEditor<T extends Item>({
   );
   if (error) return <PageError error={error} retry={reload} />;
   if (!data) return <PageLoading />;
-  return <Editor key={`${path}/${id}`} {...{ path, id, isNew, plural, singular, title, form }} initial={data} />;
+  return (
+    <Editor
+      key={`${path}/${id}`}
+      {...{ path, id, isNew, plural, singular, title, form }}
+      initial={data}
+    />
+  );
 }
 
 function Editor<T extends Item>({
@@ -194,13 +226,21 @@ function Editor<T extends Item>({
     <>
       <PageHeader
         back={
-          <a href={`#/${path}`} className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+          <a
+            href={`#/${path}`}
+            className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
             <ArrowLeft className="size-4" /> {plural}
           </a>
         }
         title={isNew ? `New ${singular}` : title(d.value) || initial.id}
       />
-      <DraftForm d={d} save={save} saveLabel={isNew ? `Create ${singular}` : 'Save changes'} alwaysShowBar={isNew}>
+      <DraftForm
+        d={d}
+        save={save}
+        saveLabel={isNew ? `Create ${singular}` : 'Save changes'}
+        alwaysShowBar={isNew}
+      >
         {form(d, isNew)}
       </DraftForm>
     </>
