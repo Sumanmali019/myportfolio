@@ -47,12 +47,27 @@ export interface RemoteApp {
   links?: RemoteLinks;
   showcase?: RemoteShowcase | null;
 }
+/** The CV published from the admin (backend/internal/domain/resume.go). */
+export interface RemoteResume {
+  name: string;
+  phone: string;
+  email: string;
+  links?: Array<{ label: string; url: string }>;
+  skills?: Array<{ name: string; items: string[] }>;
+  experience?: Array<{ title: string; company: string; period: string; points?: string[] }>;
+  projects?: Array<{ name: string; link?: string; role?: string; points?: string[] }>;
+  education?: Array<{ school: string; degree: string; period: string }>;
+  achievements?: Array<{ title: string; detail?: string; link?: string }>;
+  sections?: Array<{ title: string; points?: string[] }>;
+  order?: string[];
+}
 interface RemoteBundle {
   version: string;
   profile: Omit<ProfileInput, 'experience' | 'projects' | 'apps'>;
   companies: Array<ProfileInput['experience'][number] & { id: string }>;
   projects: Array<Omit<ProfileInput['projects'][number], 'key'> & { id: string; logo?: string }>;
   apps: RemoteApp[];
+  resume?: RemoteResume;
 }
 
 const bundle = raw as Partial<RemoteBundle>;

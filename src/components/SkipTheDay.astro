@@ -12,7 +12,7 @@ import {
   type Profile,
   type SkillGroup,
 } from '../content/schema';
-import { resume } from '../content/resume';
+import { inline, resume } from '../content/resume';
 
 interface Props {
   profile: Profile;
@@ -75,7 +75,17 @@ const pdf = `${base}${profile.contact.resume}`;
             <p class="cv__org">{e.company}</p>
             <ul>
               {e.points.map((p) => (
-                <li>{p}</li>
+                <li>
+                  {inline(p).map((s) =>
+                    s.href ? (
+                      <a href={s.href} {...ext}>
+                        {s.text}
+                      </a>
+                    ) : (
+                      s.text
+                    ),
+                  )}
+                </li>
               ))}
             </ul>
           </div>
@@ -89,21 +99,35 @@ const pdf = `${base}${profile.contact.resume}`;
         resume.projects.map((p) => (
           <div class="cv__item">
             <h3>{p.name}</h3>
-            <p class="cv__link">
-              <a href={p.link} {...ext}>
-                {p.link}
-                <span class="visually-hidden"> {newTab}</span>
-              </a>
-            </p>
-            <p>
-              <strong>Role:</strong> {p.role}
-            </p>
+            {p.link && (
+              <p class="cv__link">
+                <a href={p.link} {...ext}>
+                  {p.link}
+                  <span class="visually-hidden"> {newTab}</span>
+                </a>
+              </p>
+            )}
+            {p.role && (
+              <p>
+                <strong>Role:</strong> {p.role}
+              </p>
+            )}
             <p>
               <strong>Contributions &amp; Achievements:</strong>
             </p>
             <ul>
               {p.points.map((x) => (
-                <li>{x}</li>
+                <li>
+                  {inline(x).map((s) =>
+                    s.href ? (
+                      <a href={s.href} {...ext}>
+                        {s.text}
+                      </a>
+                    ) : (
+                      s.text
+                    ),
+                  )}
+                </li>
               ))}
             </ul>
           </div>
@@ -111,18 +135,55 @@ const pdf = `${base}${profile.contact.resume}`;
       }
     </section>
 
+    {
+      resume.sections.map((sec, i) => (
+        <section aria-labelledby={`cv-custom-${i}`}>
+          <h2 id={`cv-custom-${i}`}>{sec.title}</h2>
+          <ul>
+            {sec.points.map((p) => (
+              <li>
+                {inline(p).map((s) =>
+                  s.href ? (
+                    <a href={s.href} {...ext}>
+                      {s.text}
+                    </a>
+                  ) : (
+                    s.text
+                  ),
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
     <section aria-labelledby="cv-achievements">
       <h2 id="cv-achievements">Achievements</h2>
       <ul>
         {
           resume.achievements.map((a) => (
             <li>
-              <strong>{a.label}</strong>
-              <br />
-              <a href={a.href} {...ext}>
-                {a.href}
-                <span class="visually-hidden"> {newTab}</span>
-              </a>
+              <strong>
+                {inline(a.label).map((s) =>
+                  s.href ? (
+                    <a href={s.href} {...ext}>
+                      {s.text}
+                    </a>
+                  ) : (
+                    s.text
+                  ),
+                )}
+              </strong>
+              {a.href && (
+                <>
+                  <br />
+                  <a href={a.href} {...ext}>
+                    {a.href}
+                    <span class="visually-hidden"> {newTab}</span>
+                  </a>
+                </>
+              )}
             </li>
           ))
         }

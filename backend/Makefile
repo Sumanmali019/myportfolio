@@ -1,5 +1,14 @@
-# Needs Go 1.26 for run/test/build; `make docker-*` targets need only Docker.
-.PHONY: run test vet fmt build seed docker-up docker-test
+# Needs Go 1.26 for run/test/build, Node 22 for ui/ui-dev; `make docker-*` targets need only Docker.
+.PHONY: run test vet fmt build seed ui ui-dev password docker-up docker-test
+
+password: ## Print a bcrypt hash for ADMIN_PASSWORD_HASH (asks for the password)
+	go run ./cmd/passwd
+
+ui: ## Build the admin UI (web/admin-ui → web/admin, embedded in the binary)
+	cd web/admin-ui && npm ci && npm run build
+
+ui-dev: ## Admin UI with hot reload on http://localhost:5173 (API proxied to :8099)
+	cd web/admin-ui && npm run dev
 
 run: ## API + admin UI on http://localhost:8080 (local file store)
 	go run ./cmd/api
@@ -13,7 +22,7 @@ vet:
 fmt:
 	gofmt -w .
 
-build:
+build: ui
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/api ./cmd/api
 
 seed: ## Re-export the site's current content into seed/content.json

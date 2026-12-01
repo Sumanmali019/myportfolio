@@ -4,6 +4,8 @@ package main
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -17,6 +19,8 @@ import (
 	gcs "cloud.google.com/go/storage"
 	"github.com/google/uuid"
 
+	"github.com/sumanm/portfolio-admin/internal/adapter/openai"
+	"github.com/sumanm/portfolio-admin/internal/adapter/pdf"
 	"github.com/sumanm/portfolio-admin/internal/adapter/publisher"
 	fsrepo "github.com/sumanm/portfolio-admin/internal/adapter/repository/firestore"
 	"github.com/sumanm/portfolio-admin/internal/adapter/repository/jsonfile"
@@ -45,6 +49,8 @@ type repos struct {
 	animations usecase.Repository[*domain.Animation]
 	media      usecase.Repository[*domain.Media]
 	publishes  usecase.Repository[*domain.Publish]
+	resumes    usecase.Repository[*domain.Resume]
+	tailored   usecase.Repository[*domain.TailoredResume]
 	ready      func(context.Context) error
 	close      func() error
 }
@@ -64,6 +70,8 @@ func openRepos(ctx context.Context, cfg config.Config) (*repos, error) {
 			animations: fsrepo.NewCollection[*domain.Animation](client, p, "animations"),
 			media:      fsrepo.NewCollection[*domain.Media](client, p, "media"),
 			publishes:  fsrepo.NewCollection[*domain.Publish](client, p, "publishes"),
+			resumes:    fsrepo.NewCollection[*domain.Resume](client, p, "resume"),
+			tailored:   fsrepo.NewCollection[*domain.TailoredResume](client, p, "tailored_resumes"),
 			ready: func(ctx context.Context) error {
 				_, err := client.Collection(p + "profile").Limit(1).Documents(ctx).GetAll()
 				return err
@@ -83,6 +91,8 @@ func openRepos(ctx context.Context, cfg config.Config) (*repos, error) {
 		animations: jsonfile.NewCollection[*domain.Animation](s, "animations"),
 		media:      jsonfile.NewCollection[*domain.Media](s, "media"),
 		publishes:  jsonfile.NewCollection[*domain.Publish](s, "publishes"),
+		resumes:    jsonfile.NewCollection[*domain.Resume](s, "resume"),
+		tailored:   jsonfile.NewCollection[*domain.TailoredResume](s, "tailored_resumes"),
 		ready:      func(context.Context) error { return nil },
 		close:      func() error { return nil },
 	}, nil
@@ -144,11 +154,33 @@ func run() error {
 			usecase.NewCatalog(r.animations, clock, func() *domain.Animation { return &domain.Animation{} }),
 			media,
 		),
+		Resumes: r.resumes,
 	}
+	publish := usecase.NewPublishService(content, publisher.NewWebhook(cfg.DeployHookURL), r.publishes, clock, ids)
+	resume := usecase.NewResumeService(r.resumes, r.tailored, pdf.Renderer{}, openai.New(cfg.OpenAIKey, cfg.OpenAIModel), publish, clock, ids)
 	if seeded, err := seed.FromFile(ctx, cfg.SeedFile, content); err != nil {
 		return fmt.Errorf("seed: %w", err)
 	} else if seeded {
 		slog.Info("seeded the store", "from", cfg.SeedFile)
+	}
+	if seeded, err := seed.Resume(ctx, cfg.SeedFile, resume); err != nil {
+		return fmt.Errorf("seed CV: %w", err)
+	} else if seeded {
+		slog.Info("seeded the CV", "from", cfg.SeedFile)
+	}
+
+	secret := cfg.SessionSecret
+	if secret == "" {
+		b := make([]byte, 32)
+		_, _ = rand.Read(b)
+		secret = hex.EncodeToString(b)
+		slog.Warn("SESSION_SECRET is not set: sign-ins end when the server restarts")
+	}
+	auth := httpapi.NewAuthenticator(httpapi.AuthConfig{
+		Email: cfg.AdminEmail, PasswordHash: cfg.AdminPasswordHash, Secret: secret, TTL: cfg.SessionTTL,
+	})
+	if !auth.Configured() {
+		slog.Warn("admin sign-in is not set up: set ADMIN_EMAIL and ADMIN_PASSWORD_HASH (go run ./cmd/passwd)")
 	}
 
 	mediaDir := ""
@@ -163,8 +195,10 @@ func run() error {
 		Animations: content.Animations,
 		Media:      media,
 		Content:    content,
-		Publish:    usecase.NewPublishService(content, publisher.NewWebhook(cfg.DeployHookURL), r.publishes, clock, ids),
+		Publish:    publish,
+		Resume:     resume,
 	}, httpapi.Options{
+		Auth:          auth,
 		AdminUI:       web.Admin(),
 		MediaDir:      mediaDir,
 		SiteAssetsDir: siteAssets(cfg.SiteAssetsDir),
@@ -177,12 +211,13 @@ func run() error {
 		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       60 * time.Second,
-		WriteTimeout:      60 * time.Second,
+		WriteTimeout:      150 * time.Second, // CV tailoring waits on the model
 		IdleTimeout:       120 * time.Second,
 	}
 	errc := make(chan error, 1)
 	go func() {
-		slog.Info("admin listening", "addr", cfg.Addr, "store", cfg.Store, "blob", cfg.Blob)
+		slog.Info("admin listening", "addr", cfg.Addr, "store", cfg.Store, "blob", cfg.Blob,
+			"ai", cfg.OpenAIKey != "", "model", cfg.OpenAIModel)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			errc <- err
 		}

@@ -1,7 +1,11 @@
 /**
  * The résumé (public/resume.pdf), as content: what the "CV" button shows over the journey
  * (components/SkipTheDay.astro). Keep it in step with the PDF.
+ *
+ * When the admin has published a CV (src/content/remote.ts), it replaces this one, and the
+ * build downloads its PDF over public/resume.pdf (scripts/content/pull.mjs).
  */
+import { remote, type RemoteResume } from './remote';
 
 export interface ResumeLink {
   label: string;
@@ -22,7 +26,7 @@ export interface ResumeProject {
   points: string[];
 }
 
-export const resume = {
+const local = {
   name: 'Suman Mali',
   phone: '+91-9002261940',
   email: 'sumanmali019@gmail.com',
@@ -170,4 +174,60 @@ export const resume = {
     },
   ] satisfies ResumeLink[],
   education: [{ school: 'Jadavpur University', degree: 'BE/B.Tech/BS', year: '2021' }],
+  /** Sections of your own (from the admin): a title and bullets. */
+  sections: [] as Array<{ title: string; points: string[] }>,
 };
+
+/**
+ * CV text from the admin can carry inline links as Markdown, "Shipped [QOMIX](https://…)".
+ * Split it into text and links to render.
+ */
+export function inline(text: string): Array<{ text: string; href?: string }> {
+  const out: Array<{ text: string; href?: string }> = [];
+  const re = /\[([^[\]]+)\]\(((?:https?:\/\/|mailto:)[^()\s]+)\)/g;
+  let last = 0;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index) });
+    out.push({ text: m[1]!, href: m[2]! });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ text: text.slice(last) });
+  return out;
+}
+
+/** The published CV in this file's shape. */
+function fromRemote(r: RemoteResume): typeof local {
+  return {
+    name: r.name,
+    phone: r.phone,
+    email: r.email,
+    links: (r.links ?? []).map((l) => ({ label: l.label, href: l.url })),
+    skills: (r.skills ?? []).flatMap((g) => g.items),
+    experience: (r.experience ?? []).map((e) => ({
+      title: e.title,
+      company: e.company,
+      period: e.period,
+      points: e.points ?? [],
+    })),
+    projects: (r.projects ?? []).map((p) => ({
+      name: p.name,
+      link: p.link ?? '',
+      role: p.role ?? '',
+      points: p.points ?? [],
+    })),
+    achievements: (r.achievements ?? []).map((a) => ({
+      label: a.detail ? `${a.title} – ${a.detail}` : a.title,
+      href: a.link ?? '',
+    })),
+    education: (r.education ?? []).map((e) => ({
+      school: e.school,
+      degree: e.degree,
+      year: e.period,
+    })),
+    sections: (r.sections ?? [])
+      .filter((s) => s.title && s.points?.length)
+      .map((s) => ({ title: s.title, points: s.points ?? [] })),
+  };
+}
+
+export const resume = remote?.resume ? fromRemote(remote.resume) : local;
