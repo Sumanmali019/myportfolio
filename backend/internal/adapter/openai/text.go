@@ -30,6 +30,8 @@ Write 3 alternative versions of the text described below, from the NOTES (the fi
 var textSchema = obj(map[string]any{"options": strList})
 
 // Text writes three versions of one description.
+
+
 func (t *Tailor) Text(ctx context.Context, req usecase.TextRequest) ([]string, error) {
 	if !t.Enabled() {
 		return nil, usecase.ErrTailorDisabled
