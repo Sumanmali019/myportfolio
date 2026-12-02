@@ -1,5 +1,5 @@
-# GitHub only runs workflows from .github/workflows at the repo root; deploy pipelines live in
-# infra/ (Cloudflare Workers Builds for frontend/, Cloud Build → Cloud Run for backend/).
+# GitHub only runs workflows from .github/workflows at the repo root. The site deploys from
+# Cloudflare Workers Builds (infra/cloudflare); the admin deploys from the deploy-admin job below.
 name: CI
 
 on:
@@ -9,7 +9,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Pull requests: a new push cancels the old run. main: runs finish (one may be deploying).
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -129,3 +130,66 @@ jobs:
 
       - name: Docker build (same image Cloud Build deploys)
         run: docker build -t portfolio-admin:ci .
+
+  # Merged to main and the admin checks passed → build the admin image and deploy it to Cloud
+  # Run. Signs in to Google Cloud with Workload Identity Federation (no keys): one-time setup in
+  # infra/gcp/setup-github-deploy.sh, which prints the two repository variables to set.
+  # Env vars and secrets already on the service are kept; only the image changes.
+  deploy-admin:
+    name: deploy admin → Cloud Run
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [admin-frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A newer merge's deploy waits for this one rather than cancelling it halfway.
+    concurrency:
+      group: deploy-admin
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      REGION: asia-south1
+      SERVICE: portfolio-admin
+      IMAGE: asia-south1-docker.pkg.dev/portfolio-self-v1/cloud-run-source-deploy/portfolio-admin
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Only when the admin itself changed since main's last push (a site-only merge needs no
+      # new revision). A first push or a force-push has no usable "before": deploy then.
+      - name: Did backend/ change?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+            git diff --quiet "$BEFORE" HEAD -- backend infra/gcp .github/workflows/ci.yml; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "No changes under backend/ — nothing to deploy."
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: google-github-actions/auth@v2
+        if: steps.changed.outputs.deploy == 'true'
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+        if: steps.changed.outputs.deploy == 'true'
+
+      - name: Build and push the image
+        if: steps.changed.outputs.deploy == 'true'
+        run: |
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          docker build -t "$IMAGE:${{ github.sha }}" -t "$IMAGE:latest" backend
+          docker push --all-tags "$IMAGE"
+
+      - name: Deploy to Cloud Run
+        if: steps.changed.outputs.deploy == 'true'
+        run: |
+          gcloud run deploy "$SERVICE" --image "$IMAGE:${{ github.sha }}" \
+            --region "$REGION" --quiet

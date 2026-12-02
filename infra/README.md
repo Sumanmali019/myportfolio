@@ -4,7 +4,7 @@
 frontend/                  Astro site            → Cloudflare Workers   (infra/cloudflare)
 backend/                   Go admin API + UI     → Google Cloud Run     (infra/gcp)
   admin-frontend/          admin UI source       → built into backend/web/admin, inside the API image
-.github/workflows/ci.yml         → checks all three on every push / PR
+.github/workflows/ci.yml         → checks all three on every push / PR; deploys the admin on main
 ```
 
 GitHub Actions only reads workflows from `.github/workflows/` at the repo root, so CI stays
@@ -42,10 +42,12 @@ Builds `backend/Dockerfile`, pushes to Artifact Registry
 (`asia-south1-docker.pkg.dev/<project>/cloud-run-source-deploy/portfolio-admin`) and deploys
 the `portfolio-admin` service. Env vars and secrets already on the service are kept.
 
-- **Trigger:** Cloud Build → Triggers → push to `main`, config `infra/gcp/cloudbuild.yaml`,
-  included files `backend/**`.
-  Give the build service account _Cloud Run Admin_,
-  _Service Account User_ and _Artifact Registry Writer_.
+- **Automatic (on merge to `main`):** the `deploy-admin` job in `.github/workflows/ci.yml`. When
+  a push to `main` changes `backend/` and the `admin-frontend` and `backend` checks pass, it
+  builds the image, pushes it and deploys it to Cloud Run (env vars and secrets on the service
+  are kept). One-time setup, signed in to gcloud as a project owner:
+  `bash infra/gcp/setup-github-deploy.sh`, then add the two repository variables it prints
+  (`GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`) in GitHub → Settings → Secrets and variables → Actions.
 - **By hand, from the repo root:**
   `gcloud builds submit --config infra/gcp/cloudbuild.yaml --ignore-file infra/gcp/.gcloudignore .`
 - **Or without Cloud Build config:** `gcloud run deploy portfolio-admin --source backend --region asia-south1`
