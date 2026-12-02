@@ -163,8 +163,14 @@ jobs:
         id: changed
         env:
           BEFORE: ${{ github.event.before }}
+          # Set as repository variables or secrets (either works).
+          WIF: ${{ vars.GCP_WIF_PROVIDER || secrets.GCP_WIF_PROVIDER }}
+          SA: ${{ vars.GCP_DEPLOY_SA || secrets.GCP_DEPLOY_SA }}
         run: |
-          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
+          if [ -z "$WIF" ] || [ -z "$SA" ]; then
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Admin auto-deploy is not set up: run infra/gcp/setup-github-deploy.sh and add GCP_WIF_PROVIDER and GCP_DEPLOY_SA (repository variables or secrets)."
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null &&
             git diff --quiet "$BEFORE" HEAD -- backend infra/gcp .github/workflows/ci.yml; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             echo "No changes under backend/ — nothing to deploy."
@@ -175,8 +181,8 @@ jobs:
       - uses: google-github-actions/auth@v2
         if: steps.changed.outputs.deploy == 'true'
         with:
-          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
-          service_account: ${{ vars.GCP_DEPLOY_SA }}
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER || secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA || secrets.GCP_DEPLOY_SA }}
 
       - uses: google-github-actions/setup-gcloud@v2
         if: steps.changed.outputs.deploy == 'true'
