@@ -1,0 +1,4 @@
+# The committed admin build (backend/web/admin) must match a fresh build byte for byte (CI
+# rebuilds it and compares). Keep it, and the index.html Vite copies into it, in LF on every OS.
+backend/web/admin/** text eol=lf
+backend/admin-frontend/index.html text eol=lf

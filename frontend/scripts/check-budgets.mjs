@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Fails the build if the client JavaScript is over 72 KB gzipped (total) or any scene SVG
+ * Fails the build if the client JavaScript is over 74 KB gzipped (total) or any scene SVG
  * is over 120 KB gzipped. Runs after `astro build` against dist/.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -8,9 +8,10 @@ import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST = resolve('dist');
-// 72 KB: room for the project descriptions, screen captions, the Scaler study screen, the
-// hand-built cloud / CI/CD platform screens and the admin content loader (src/content/remote.ts).
-const JS_BUDGET = 72 * 1024;
+// 74 KB: room for the project descriptions, screen captions, the Scaler study screen, the
+// hand-built cloud / CI/CD platform screens, the admin content loader (src/content/remote.ts),
+// and the Neura chapters split by year with the learning chapters between them.
+const JS_BUDGET = 74 * 1024;
 const SVG_BUDGET = 120 * 1024;
 
 function walk(dir) {
