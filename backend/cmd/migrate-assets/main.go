@@ -4,8 +4,8 @@
 //
 // One-off, run where the site's src/assets is on disk, with the same settings as the API:
 //
-//	SITE_ASSETS_DIR=../src/assets go run ./cmd/migrate-assets            # dry run
-//	SITE_ASSETS_DIR=../src/assets go run ./cmd/migrate-assets -apply
+//	SITE_ASSETS_DIR=../frontend/src/assets go run ./cmd/migrate-assets            # dry run
+//	SITE_ASSETS_DIR=../frontend/src/assets go run ./cmd/migrate-assets -apply
 //
 // Idempotent: references already migrated are left alone; files are named by content hash.
 package main

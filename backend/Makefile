@@ -4,11 +4,11 @@
 password: ## Print a bcrypt hash for ADMIN_PASSWORD_HASH (asks for the password)
 	go run ./cmd/passwd
 
-ui: ## Build the admin UI (web/admin-ui → web/admin, embedded in the binary)
-	cd web/admin-ui && npm ci && npm run build
+ui: ## Build the admin UI (admin-frontend → web/admin, embedded in the binary; commit it)
+	cd admin-frontend && npm ci && npm run build
 
 ui-dev: ## Admin UI with hot reload on http://localhost:5173 (API proxied to :8099)
-	cd web/admin-ui && npm run dev
+	cd admin-frontend && npm run dev
 
 run: ## API + admin UI on http://localhost:8080 (local file store)
 	go run ./cmd/api
@@ -26,7 +26,7 @@ build: ui
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o bin/api ./cmd/api
 
 seed: ## Re-export the site's current content into seed/content.json
-	cd .. && pnpm content:export
+	cd ../frontend && pnpm content:export
 
 docker-up: ## Admin on http://localhost:8099 without installing Go
 	docker compose up --build

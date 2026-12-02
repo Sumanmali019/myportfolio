@@ -21,7 +21,7 @@ services:
       LOG_FORMAT: text
     volumes:
       - ./data:/data
-      - ../src/assets:/site-assets:ro
+      - ../frontend/src/assets:/site-assets:ro
       # The key stays on your disk: mounted read-only, never copied into the image.
       - ${FIREBASE_KEY_FILE:-./service-account.json}:/secrets/firebase.json:ro
     user: '0:0' # write to the bind-mounted ./data on any host

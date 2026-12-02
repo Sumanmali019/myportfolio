@@ -71,7 +71,7 @@ before.
 | Adapters    | `internal/adapter/...`                        | Firestore and JSON-file repositories, Firebase Storage and local-disk blobs, deploy-hook publisher.                                               |
 | Transport   | `internal/transport/httpapi`                  | REST handlers, error mapping (422 / 404 / 409), middleware (request id, logging, recover, security headers, CORS, auth seam).                     |
 | Composition | `cmd/api`, `internal/config`, `internal/seed` | Reads the environment, picks adapters, seeds an empty store, serves with graceful shutdown.                                                       |
-| UI          | `web/admin-ui` → `web/admin`                  | React + Tailwind + shadcn/ui (Vite). Built into `web/admin`, which is committed and embedded in the binary.                                       |
+| UI          | `admin-frontend` → `web/admin`                | React + Tailwind + shadcn/ui (Vite). Built into `web/admin`, which is committed and embedded in the binary.                                       |
 
 ## Run it locally
 
@@ -81,7 +81,7 @@ With Go 1.26 installed: `make run`, then open http://localhost:8080.
 
 ### Admin UI
 
-The source is `web/admin-ui` (React, Tailwind v4, [shadcn/ui](https://ui.shadcn.com) components
+The source is [`admin-frontend/`](admin-frontend) (React, Tailwind v4, [shadcn/ui](https://ui.shadcn.com) components
 in `src/components/ui`). It only shows fields the site actually renders; fields the site
 ignores (profile `status`/`now`/`writing`/`certifications`, a job's `period`/`stack`/…) are kept
 on save but not edited. Animations lists only the slots a scene plays.
@@ -89,8 +89,8 @@ on save but not edited. Animations lists only the slots a scene plays.
 - `make ui-dev`: hot reload on http://localhost:5173, with the API proxied to the backend on
   :8099 (`ADMIN_API=http://localhost:8080` to change it).
 - `make ui`: build into `web/admin`. Commit the result so `go run` works without Node (the
-  Dockerfile rebuilds it anyway).
-- Add a component: `cd web/admin-ui && npx shadcn@latest add <name>`.
+  Dockerfile rebuilds it anyway; CI fails if the committed build is out of date).
+- Add a component: `cd admin-frontend && npx shadcn@latest add <name>`.
 
 On first start the store is seeded from `seed/content.json`, which holds the site's current
 content (`pnpm content:export` regenerates it). Data and uploads go to `data/`, which git
@@ -99,14 +99,15 @@ ignores. Delete that folder to start over.
 To build the site from the admin's content:
 
 ```sh
-CONTENT_API_URL=http://localhost:8099 pnpm build
+cd ../frontend && CONTENT_API_URL=http://localhost:8099 pnpm build
 ```
 
 ## Deploy (Firebase + Cloud Run + Cloudflare Workers)
 
 1. In the Firebase console (project `portfolio-self-v1`), create the **Firestore** database
    and enable **Storage**.
-2. Deploy the API:
+2. Deploy the API (later deploys: the Cloud Build pipeline in
+   [infra/gcp/cloudbuild.yaml](../infra/gcp/cloudbuild.yaml), see [infra/README.md](../infra/README.md)):
    `gcloud run deploy portfolio-admin --source backend --region asia-south1 --set-env-vars FIREBASE_PROJECT_ID=portfolio-self-v1,FIREBASE_STORAGE_BUCKET=portfolio-self-v1.firebasestorage.app,DEPLOY_HOOK_URL=<Cloudflare Workers deploy hook>`.
    Give its service account the _Cloud Datastore User_ and _Storage Object Admin_ roles. Set the
    sign-in variables (above) and `OPENAI_API_KEY`, the secrets via Secret Manager
@@ -116,7 +117,7 @@ CONTENT_API_URL=http://localhost:8099 pnpm build
    build variables to `https://admin.sumanmaliportfolio.site` (or the Cloud Run URL until
    that subdomain is live).
 4. Custom domains (zone `sumanmaliportfolio.site` on Cloudflare):
-   - Site: apex + `www` are Workers Custom Domains from `wrangler.jsonc` (deploy attaches them).
+   - Site: apex + `www` are Workers Custom Domains from `infra/cloudflare/wrangler.jsonc` (deploy attaches them).
    - Admin: map `admin.sumanmaliportfolio.site` to Cloud Run
      `gcloud beta run domain-mappings create --service=portfolio-admin --domain=admin.sumanmaliportfolio.site --region=asia-south1`
      then add the DNS records Google prints (usually a CNAME) in the Cloudflare DNS tab.

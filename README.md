@@ -17,11 +17,68 @@ scroll, and a small vanilla animation engine (~28 KB gzipped JS in total) does t
 Deploys to **Cloudflare Workers** (static assets).
 
 ```
-pnpm install
-pnpm dev            # http://localhost:4321
+frontend/                 the site (Astro) — later sections are relative to this folder
+backend/                  the admin API (Go) — see backend/README.md
+  admin-frontend/         the admin UI (React + shadcn/ui), built into backend/web/admin
+infra/                    CI/CD and cloud pipelines — see infra/README.md
 ```
 
-Node version: see `.nvmrc` (22). pnpm is pinned in `package.json` (`corepack enable` gets it).
+## Run it locally
+
+You need **Node 22** with `corepack enable` (it provides the pinned pnpm). For the backend, you
+need either **Docker** or **Go 1.26**.
+
+### 1. Frontend (the site): http://localhost:4321
+
+```sh
+cd frontend
+pnpm install
+pnpm dev
+```
+
+It runs on its own from `frontend/src/content/`. The backend is optional.
+
+### 2. Backend (API + admin): http://localhost:8099
+
+```sh
+cd backend
+cp .env.example .env      # local file storage by default, no cloud credentials needed
+docker compose up --build
+```
+
+For sign-in, set `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` and `SESSION_SECRET` in `backend/.env`.
+Create the hash with `make password` (Go), or without Go:
+`docker run --rm -it -v "$PWD:/src" -w /src golang:1.26 go run ./cmd/passwd`.
+Put the hash in single quotes, because it contains `$` signs.
+
+With Go 1.26 instead of Docker: `make run`, which serves on http://localhost:8080.
+
+### 3. Admin UI with hot reload: http://localhost:5173
+
+Run this while the backend from step 2 is up:
+
+```sh
+cd backend/admin-frontend
+npm install
+npm run dev               # proxies /api to :8099 (ADMIN_API=http://localhost:8080 for `make run`)
+```
+
+The backend already serves the built admin at :8099. Step 3 is only for working on the UI.
+When you're done, run `make ui` in `backend/` and commit `backend/web/admin`.
+
+### 4. Build the site from the admin's content
+
+```sh
+cd frontend
+CONTENT_API_URL=http://localhost:8099 pnpm build && pnpm preview   # http://localhost:4321
+```
+
+| What                  | Folder                    | Command                     | URL                   |
+| --------------------- | ------------------------- | --------------------------- | --------------------- |
+| Site                  | `frontend/`               | `pnpm dev`                  | http://localhost:4321 |
+| API + admin (Docker)  | `backend/`                | `docker compose up --build` | http://localhost:8099 |
+| API + admin (Go)      | `backend/`                | `make run`                  | http://localhost:8080 |
+| Admin UI (hot reload) | `backend/admin-frontend/` | `npm run dev`               | http://localhost:5173 |
 
 ---
 
@@ -74,8 +131,8 @@ apps (Play Store, App Store and website links, download counts, monitor screensh
 animations and uploads without code. **Publish** triggers a site rebuild, and the build pulls
 the published content first (`prebuild` → `scripts/content/pull.mjs`, only when
 `CONTENT_API_URL` is set). Without it, the site builds from `src/content/` as before. To try it
-locally: `cd backend && docker compose up --build`, then open http://localhost:8099. See
-[backend/README.md](backend/README.md). There is no login yet, so keep the admin private.
+locally: `cd backend && docker compose up --build` (from the repo root), then open http://localhost:8099. See
+[backend/README.md](backend/README.md). Sign-in is a single admin account (`ADMIN_EMAIL` + `ADMIN_PASSWORD_HASH`).
 
 ## Adding a chapter
 
@@ -83,7 +140,7 @@ locally: `cd backend && docker compose up --build`, then open http://localhost:8
    `src/assets/scenes/mobile/NN-name.svg` (viewBox `0 0 390 844`). Follow the conventions below.
    The quickest start is a new entry in `scripts/art/generate-scenes.mjs`, then
    `node scripts/art/generate-scenes.mjs NN`.
-2. **Module:** add `src/scenes/NN-name.ts` exporting `{ id, prepare(svg, ctx), update(state) }`.
+2. **Module:** add `src/animation/scenes/NN-name.ts` exporting `{ id, prepare(svg, ctx), update(state) }`.
    `update` must be a pure function of `state` (hold progress, idle clock…) so that scrolling
    backwards plays it in reverse.
 3. **Entry:** add one object to `src/content/scenes.ts`, plus bubbles in `beats.ts` if needed.
@@ -119,6 +176,27 @@ plugin disabled. It fails if anything the engine relies on would be lost.
 
 ## How it works
 
+### Source layout (`frontend/src/`)
+
+```
+animation/            everything that moves
+  engine/             timeline, scroll, loop, loader, counters, sound, player
+  transitions/        build / glide / morph between chapters, palette blending
+  scenes/             one module per chapter (NN-name.ts) + shared helpers
+  screens/            what plays on in-scene monitors, phones and laptops
+  bubbles/            speech / thought bubbles and the typewriter
+assets/
+  apps/               app logos and screenshots (the admin refers to them as asset:apps/<file>)
+  lottie/             Lottie animations (<name>.json) and their motion data (<name>.motion.json)
+  scenes/             chapter art: desktop/ and mobile/ SVGs
+  sound/              recorded sound effects (credits in sound/CREDITS.md)
+components/           Astro components (stage, links, skip dialog, SEO head…)
+content/              all text, links, numbers and chapter order — edit here, not in code
+lib/                  small shared helpers (math, svg, lottie rendering)
+pages/                index.astro and 404.astro
+styles/               tokens, palettes, global CSS
+```
+
 ```
 scroll ─▶ Lenis ─▶ P (0…1) ─▶ timeline ─▶ { scene, transition t, hold t, beat }
                                         │
@@ -127,12 +205,12 @@ scroll ─▶ Lenis ─▶ P (0…1) ─▶ timeline ─▶ { scene, transition 
   build/glide    blend CSS vars     calendar + odometer screens & props    trigger → pop → type
 ```
 
-- `engine/timeline.ts`: each chapter is a 1-screen **enter transition** plus a **hold**
+- `animation/engine/timeline.ts`: each chapter is a 1-screen **enter transition** plus a **hold**
   (`weight` screens, at least 0.6 per bubble).
-- `engine/loader.ts`: only the intro is inline. Other chapters are hashed, long-cached files
+- `animation/engine/loader.ts`: only the intro is inline. Other chapters are hashed, long-cached files
   under `/_astro`, lazy-loaded (previous + current + next two). Far ones are evicted.
-- `engine/loop.ts`: one `requestAnimationFrame` loop that pauses when the tab is hidden.
-- `engine/motion.ts`: with `prefers-reduced-motion` (or `?motion=reduce`) there is no Lenis
+- `animation/engine/loop.ts`: one `requestAnimationFrame` loop that pauses when the tab is hidden.
+- `animation/engine/motion.ts`: with `prefers-reduced-motion` (or `?motion=reduce`) there is no Lenis
   and no idle loops, chapters crossfade, and bubbles appear fully typed.
 - **Fallback:** if a scene SVG fails to load, or JS is off, the **Skip the journey** content
   (semantic HTML with everything) becomes the page.
@@ -172,15 +250,18 @@ Visual baselines are platform-specific. Record them on the CI platform (Linux) a
 
 ## Deploy (Cloudflare Workers)
 
+Full pipeline settings: [infra/README.md](infra/README.md).
+
 1. Cloudflare dashboard → **Workers & Pages → Create → Import a repository**, pick this
-   repository. Project name `myportfolio` (it must match `name` in `wrangler.jsonc`).
-2. Build command `pnpm run build`, deploy command `npx wrangler deploy`. Node comes from
-   `.node-version` (22) and pnpm from `packageManager`. `wrangler.jsonc` serves `dist/`.
+   repository. Project name `myportfolio` (it must match `name` in `infra/cloudflare/wrangler.jsonc`).
+2. Root directory `frontend`, build command `pnpm run build`, deploy command
+   `npx wrangler deploy --config ../infra/cloudflare/wrangler.jsonc`. Node comes from
+   `frontend/.node-version` (22) and pnpm from `packageManager`. The config serves `frontend/dist/`.
 3. Build variables: `SITE_URL` = `https://sumanmaliportfolio.site` (canonical links, OG
    image URLs, sitemap; `public/robots.txt` matches) and, to build from the admin,
    `CONTENT_API_URL` = `https://admin.sumanmaliportfolio.site` (or the Cloud Run URL until
    the admin subdomain is mapped — see backend/README.md).
-4. Custom domain: put `sumanmaliportfolio.site` on Cloudflare DNS, then `wrangler.jsonc`
+4. Custom domain: put `sumanmaliportfolio.site` on Cloudflare DNS, then `infra/cloudflare/wrangler.jsonc`
    routes attach the apex + `www` to this Worker on deploy. Point
    `admin.sumanmaliportfolio.site` at the Cloud Run service `portfolio-admin` (domain
    mapping / CNAME), not at the Worker.

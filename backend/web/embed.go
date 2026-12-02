@@ -1,4 +1,4 @@
-// Package web embeds the admin UI into the binary. Its source is web/admin-ui (React +
+// Package web embeds the admin UI into the binary. Its source is ../admin-frontend (React +
 // shadcn/ui); `make ui` (or the Dockerfile) builds it into web/admin, which is committed so
 // `go run` works without Node.
 package web

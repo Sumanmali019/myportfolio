@@ -75,7 +75,7 @@ func Load() (Config, error) {
 		PublicBaseURL:   strings.TrimRight(env("PUBLIC_BASE_URL", "http://localhost:"+port), "/"),
 		DeployHookURL:   env("DEPLOY_HOOK_URL", ""),
 		SeedFile:        env("SEED_FILE", "seed/content.json"),
-		SiteAssetsDir:   env("SITE_ASSETS_DIR", "../src/assets"),
+		SiteAssetsDir:   env("SITE_ASSETS_DIR", "../frontend/src/assets"),
 		LogFormat:       env("LOG_FORMAT", "text"),
 		ShutdownTimeout: 15 * time.Second,
 

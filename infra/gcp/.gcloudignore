@@ -1,0 +1,11 @@
+# Upload set for `gcloud builds submit ... .` from the repo root: only backend/ is built.
+.git/
+.github/
+frontend/
+infra/cloudflare/
+backend/.env
+backend/data/
+backend/bin/
+backend/admin-frontend/node_modules/
+*firebase-adminsdk*.json
+service-account*.json

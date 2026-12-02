@@ -1,0 +1,47 @@
+# Cloud Build: build the admin (backend/) image and deploy it to Cloud Run.
+#
+# Trigger (recommended): Cloud Build → Triggers → Connect repository → push to `main`,
+#   config file `infra/gcp/cloudbuild.yaml`, included files `backend/**`.
+# Manual, from the repo root:
+#   gcloud builds submit --config infra/gcp/cloudbuild.yaml --ignore-file infra/gcp/.gcloudignore .
+#
+# The service keeps the env vars and secrets already set on it (FIREBASE_*, DEPLOY_HOOK_URL,
+# ADMIN_PASSWORD_HASH, SESSION_SECRET, OPENAI_API_KEY…); this pipeline only swaps the image.
+substitutions:
+  _REGION: asia-south1
+  _SERVICE: portfolio-admin
+  # The repository `gcloud run deploy --source` creates; any Artifact Registry Docker repo works.
+  _AR_REPO: cloud-run-source-deploy
+  _IMAGE: ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_AR_REPO}/${_SERVICE}
+
+steps:
+  - id: build
+    name: gcr.io/cloud-builders/docker
+    dir: backend
+    args: ['build', '-t', '${_IMAGE}:${BUILD_ID}', '-t', '${_IMAGE}:latest', '.']
+
+  - id: push
+    name: gcr.io/cloud-builders/docker
+    args: ['push', '--all-tags', '${_IMAGE}']
+
+  - id: deploy
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_IMAGE}:${BUILD_ID}
+      - --region=${_REGION}
+      - --quiet
+
+images:
+  - ${_IMAGE}:${BUILD_ID}
+  - ${_IMAGE}:latest
+
+options:
+  # Required when the trigger runs as a user-managed service account.
+  logging: CLOUD_LOGGING_ONLY
+  dynamicSubstitutions: true
+
+timeout: 1200s

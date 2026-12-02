@@ -5,4 +5,4 @@ data/
 bin/
 *firebase-adminsdk*.json
 service-account*.json
-web/admin-ui/node_modules/
+admin-frontend/node_modules/

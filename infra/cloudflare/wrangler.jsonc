@@ -1,0 +1,24 @@
+// Cloudflare Workers (static assets): serves the Astro build in frontend/dist/.
+// Built by Workers Builds on every push to main (root directory `frontend`: `pnpm run build`, then
+// `npx wrangler deploy --config ../infra/cloudflare/wrangler.jsonc`).
+// dist/_headers (from frontend/public/_headers) sets the security and cache headers.
+{
+  "$schema": "../../frontend/node_modules/wrangler/config-schema.json",
+  "name": "myportfolio",
+  "compatibility_date": "2026-11-01",
+  // Serve on https://myportfolio.sumanmali019.workers.dev (and keep it on across deploys).
+  "workers_dev": true,
+  "preview_urls": true,
+  // Custom domain: add the zone in Cloudflare first, then deploy.
+  // Admin stays on admin.sumanmaliportfolio.site → Cloud Run (DNS only, not this Worker).
+  "routes": [
+    { "pattern": "sumanmaliportfolio.site", "custom_domain": true },
+    { "pattern": "www.sumanmaliportfolio.site", "custom_domain": true },
+  ],
+  // Branch builds run `wrangler preview`, which needs this block (empty: same settings as production).
+  "previews": {},
+  "assets": {
+    "directory": "../../frontend/dist",
+    "not_found_handling": "404-page",
+  },
+}

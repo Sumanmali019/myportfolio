@@ -1,3 +1,5 @@
+# GitHub only runs workflows from .github/workflows at the repo root; deploy pipelines live in
+# infra/ (Cloudflare Workers Builds for frontend/, Cloud Build → Cloud Run for backend/).
 name: CI
 
 on:
@@ -13,19 +15,25 @@ permissions:
   contents: read
 
 jobs:
-  verify:
-    name: lint · typecheck · unit · build · e2e · lighthouse
+  frontend:
+    name: frontend · lint · typecheck · unit · build · e2e · lighthouse
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend/package.json
 
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: frontend/.nvmrc
           cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install
         run: pnpm install --frozen-lockfile
@@ -62,8 +70,62 @@ jobs:
         with:
           name: reports
           path: |
-            playwright-report/
-            test-results/
-            .lighthouseci/
+            frontend/playwright-report/
+            frontend/test-results/
+            frontend/.lighthouseci/
           retention-days: 14
           if-no-files-found: ignore
+
+  admin-frontend:
+    name: admin-frontend · typecheck · build · committed build is current
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend/admin-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/admin-frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build (typecheck + vite → backend/web/admin)
+        run: npm run build
+
+      - name: backend/web/admin matches the source
+        run: |
+          if [ -n "$(git status --porcelain -- ../web/admin)" ]; then
+            git status --short -- ../web/admin
+            echo "Run 'make ui' in backend/ (or 'npm run build' in backend/admin-frontend/) and commit backend/web/admin."
+            exit 1
+          fi
+
+  backend:
+    name: backend · vet · test · docker build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Test
+        run: go test -race -count=1 ./...
+
+      - name: Docker build (same image Cloud Build deploys)
+        run: docker build -t portfolio-admin:ci .
