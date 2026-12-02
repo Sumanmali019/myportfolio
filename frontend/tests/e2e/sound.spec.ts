@@ -78,7 +78,7 @@ test.describe('sound', () => {
     await expect(card).toBeVisible();
     expect(Number(await card.evaluate((el) => getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
     // Twilio onboarding's Test connection, typing hands on screen: no close-up.
-    await gotoScene(page, ids.indexOf('09-neura-apps'), 0.9);
+    await gotoScene(page, ids.indexOf('09-neura-merithyre'), 0.95);
     await expect(card).toBeHidden();
   });
 });

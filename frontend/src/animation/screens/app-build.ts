@@ -160,6 +160,8 @@ export interface AppBuildOptions {
     footer: string;
     /** Only the logos in the tiles, centred, no names (for many tiles side by side). */
     logosOnly?: boolean;
+    /** What the items are, in the status strip's count (default "projects"). */
+    unit?: string;
   };
 }
 
@@ -894,7 +896,8 @@ export function appBuild(
             k < 1 ? `translate(0 ${((1 - k) * fs * 1.2).toFixed(1)})` : '',
           );
         }
-        if (preStatus) setText(preStatus, `● ${pre!.title} · ${pre!.items.length} projects`);
+        if (preStatus)
+          setText(preStatus, `● ${pre!.title} · ${pre!.items.length} ${pre!.unit ?? 'projects'}`);
       }
 
       if (learning) {

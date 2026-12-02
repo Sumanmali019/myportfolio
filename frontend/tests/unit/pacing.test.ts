@@ -18,10 +18,11 @@ const tl = buildTimeline(
 );
 
 describe('pacing', () => {
-  it('runs about four minutes (with the Neura lessons and the CI/CD chapter)', () => {
+  // Under four minutes: the Neura years (its interview to the Ayantra shelf) run about 1:15.
+  it('runs under four minutes', () => {
     const seconds = tl.total / AUTO_SPEED;
-    expect(seconds).toBeGreaterThan(241);
-    expect(seconds).toBeLessThan(248);
+    expect(seconds).toBeGreaterThan(215);
+    expect(seconds).toBeLessThan(230);
   });
 
   it('starts the flights without a build-up transition', () => {

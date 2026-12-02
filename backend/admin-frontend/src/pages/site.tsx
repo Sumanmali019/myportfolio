@@ -7,7 +7,9 @@ import {
   Copy,
   Download,
   FileText,
+  FolderClosed,
   FolderGit2,
+  FolderOpen,
   Loader2,
   Smartphone,
   Trash2,
@@ -15,7 +17,6 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -36,6 +37,7 @@ import {
   type Animation,
   type App,
   type Media,
+  type Profile,
   type Project,
   type PublishRecord,
 } from '@/lib/api';
@@ -260,8 +262,60 @@ export function PublishPage() {
 
 /* ------------------------------------------------------------------ uploads */
 
+/** A folder on the Uploads page: an app or project (with Logo and Screens), or a catch-all. */
+interface MediaFolder {
+  key: string;
+  name: string;
+  subs: Array<{ name: string; files: Media[] }>;
+}
+
+const baseName = (v: string) => decodeURIComponent(v.split(/[?#]/)[0]!.split('/').pop() ?? '');
+
+/** Whether a stored reference (an upload's URL, or a bundled `asset:apps/<file>`) is this file. */
+const isFile = (ref: string | undefined, m: Media) =>
+  !!ref && (ref === m.url || ref.endsWith(`/${m.path}`) || baseName(ref) === m.name);
+
+/**
+ * Sorts the uploads into folders by what uses them: each app and project (its logo, its
+ * screens), the animations, the résumé, and whatever nothing uses yet.
+ */
+function foldersOf(
+  media: Media[],
+  apps: App[],
+  projects: Project[],
+  resume: string | undefined,
+): MediaFolder[] {
+  const used = new Set<string>();
+  const pick = (refs: Array<string | undefined>) =>
+    media.filter((m) => refs.some((r) => isFile(r, m)) && !used.has(m.id) && used.add(m.id));
+  const folders: MediaFolder[] = [];
+  const add = (key: string, name: string, subs: MediaFolder['subs']) => {
+    const kept = subs.filter((s) => s.files.length > 0);
+    if (kept.length) folders.push({ key, name, subs: kept });
+  };
+  for (const a of apps)
+    add(`app-${a.id}`, a.name, [
+      { name: 'Logo', files: pick([a.showcase?.logo]) },
+      { name: 'Screens', files: pick((a.showcase?.shots ?? []).map((s) => s.url)) },
+    ]);
+  for (const p of projects) add(`project-${p.id}`, p.name, [{ name: 'Logo', files: pick([p.logo]) }]);
+  add('animations', 'Animations', [
+    { name: '', files: media.filter((m) => !used.has(m.id) && m.contentType === 'application/json' && used.add(m.id)) },
+  ]);
+  add('resume', 'Résumé', [{ name: '', files: pick([resume]) }]);
+  add('other', 'Not used', [{ name: '', files: media.filter((m) => !used.has(m.id)) }]);
+  return folders;
+}
+
 export function MediaPage() {
-  const { data, error, reload } = useLoad(() => getList<Media>('media'));
+  const { data, error, reload } = useLoad(() =>
+    Promise.all([
+      getList<Media>('media'),
+      getList<App>('apps').catch(() => [] as App[]),
+      getList<Project>('projects').catch(() => [] as Project[]),
+      api<Profile>('GET', 'profile').catch(() => null),
+    ]),
+  );
   const [over, setOver] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<Media | null>(null);
@@ -291,13 +345,50 @@ export function MediaPage() {
     }
   };
 
-  const items = [...(data ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const [media, apps, projects, profile] = data ?? [[], [], [], null];
+  const folders = foldersOf(media, apps, projects, profile?.contact?.resume);
+
+  const card = (m: Media) => (
+    <Card key={m.id} className="group gap-0 overflow-hidden py-0">
+      <div className="grid aspect-square place-items-center bg-muted/40">
+        {m.contentType.startsWith('image/') ? (
+          <img src={m.url} alt="" loading="lazy" className="size-full object-contain p-2" />
+        ) : (
+          <FileText className="size-8 text-muted-foreground" />
+        )}
+      </div>
+      <div className="flex items-center gap-1 p-2">
+        <p className="min-w-0 flex-1 truncate text-xs font-medium" title={m.name}>
+          {m.name}
+        </p>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-7"
+          aria-label="Copy URL"
+          onClick={async () => {
+            await navigator.clipboard.writeText(m.url);
+            toast.success('URL copied');
+          }}
+        >
+          <Copy />
+        </Button>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="size-7 hover:text-destructive"
+          aria-label="Delete"
+          onClick={() => setDeleting(m)}
+        >
+          <Trash2 />
+        </Button>
+      </div>
+    </Card>
+  );
+
   return (
     <>
-      <PageHeader
-        title="Uploads"
-        description="Every file you’ve uploaded. You can also upload straight from any image field; the same file uploaded twice is stored once."
-      />
+      <PageHeader title="Uploads" />
       <button
         type="button"
         onClick={() => input.current?.click()}
@@ -312,15 +403,14 @@ export function MediaPage() {
           send(e.dataTransfer.files);
         }}
         className={cn(
-          'mb-6 flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed p-8 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5',
+          'mb-6 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed p-5 text-sm text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5',
           over && 'border-primary bg-primary/5',
         )}
       >
-        {busy ? <Loader2 className="size-6 animate-spin" /> : <UploadCloud className="size-6" />}
+        {busy ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
         <span>
           <span className="font-medium text-foreground">Click to upload</span> or drop files here
         </span>
-        <span className="text-xs">PNG, JPG, WebP, SVG, GIF, PDF or Lottie JSON · up to 15 MB</span>
       </button>
       <input ref={input} type="file" multiple hidden onChange={(e) => send(e.target.files)} />
 
@@ -328,53 +418,35 @@ export function MediaPage() {
         <PageError error={error} retry={reload} />
       ) : !data ? (
         <PageLoading />
-      ) : items.length === 0 ? (
+      ) : folders.length === 0 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">Nothing uploaded yet.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((m) => (
-            <Card key={m.id} className="group gap-0 overflow-hidden py-0">
-              <div className="grid aspect-square place-items-center bg-muted/40">
-                {m.contentType.startsWith('image/') ? (
-                  <img src={m.url} alt="" loading="lazy" className="size-full object-contain p-2" />
-                ) : (
-                  <FileText className="size-8 text-muted-foreground" />
-                )}
-              </div>
-              <div className="space-y-2 p-3">
-                <p className="truncate text-sm font-medium" title={m.name}>
-                  {m.name}
-                </p>
-                <div className="flex items-center justify-between">
-                  <Badge variant="outline" className="font-mono text-[10px]">
-                    {(m.size / 1024).toFixed(0)} KB
-                  </Badge>
-                  <div className="flex">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-7"
-                      aria-label="Copy URL"
-                      onClick={async () => {
-                        await navigator.clipboard.writeText(m.url);
-                        toast.success('URL copied');
-                      }}
-                    >
-                      <Copy />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      className="size-7 hover:text-destructive"
-                      aria-label="Delete"
-                      onClick={() => setDeleting(m)}
-                    >
-                      <Trash2 />
-                    </Button>
+        <div className="flex flex-col gap-3">
+          {folders.map((f) => (
+            <details key={f.key} open className="group/folder rounded-xl border">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-medium select-none">
+                <FolderClosed className="size-4 text-muted-foreground group-open/folder:hidden" />
+                <FolderOpen className="hidden size-4 text-muted-foreground group-open/folder:block" />
+                {f.name}
+                <span className="text-xs font-normal text-muted-foreground">
+                  {f.subs.reduce((n, s) => n + s.files.length, 0)}
+                </span>
+              </summary>
+              <div className="flex flex-col gap-4 border-t p-4">
+                {f.subs.map((s) => (
+                  <div key={s.name} className="space-y-2">
+                    {s.name && (
+                      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <FolderClosed className="size-3.5" /> {s.name}
+                      </p>
+                    )}
+                    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                      {s.files.map(card)}
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            </Card>
+            </details>
           ))}
         </div>
       )}

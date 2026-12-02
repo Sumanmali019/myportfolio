@@ -8,7 +8,6 @@ import {
   Globe,
   LogOut,
   Wand2,
-  FolderGit2,
   Images,
   LayoutDashboard,
   Loader2,
@@ -37,8 +36,7 @@ interface NavItem {
 
 const CONTENT: NavItem[] = [
   { key: 'profile', label: 'Profile', icon: UserRound },
-  { key: 'apps', label: 'Apps', icon: Smartphone },
-  { key: 'projects', label: 'Projects', icon: FolderGit2 },
+  { key: 'apps', label: 'Apps & projects', icon: Smartphone },
   { key: 'companies', label: 'Experience', icon: Briefcase },
   { key: 'animations', label: 'Animations', icon: Clapperboard },
 ];
@@ -350,7 +348,8 @@ export function Shell({
 }) {
   const { theme, toggle } = useTheme();
   const [open, setOpen] = useState(false);
-  const current = route[0] ?? '';
+  // Projects live on the Apps & projects page.
+  const current = route[0] === 'projects' ? 'apps' : (route[0] ?? '');
   const ws = workspaceOf(route);
   const nav = (close?: () => void) =>
     ws === 'cv' ? (

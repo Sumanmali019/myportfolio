@@ -17,11 +17,14 @@ export interface TransitionPlanSpec {
 }
 
 export const PLANS: Record<string, TransitionPlanSpec> = {
-  // Tech Lead day → the Neura work: the same desk, so the monitor (and the desk, his hands on
-  // the keyboard) stay put; only what is around them changes.
-  '09-leading>09-cicd': { pin: ['monitor', 'desk', 'typing'] },
-  // …then the CI/CD chapter at the same desk, and on to the products he shipped.
-  '09-cicd>09-neura-apps': { pin: ['monitor', 'desk', 'typing'] },
+  // Tech Lead day → Klass Online: the same desk, so the monitor and the desk stay put.
+  '09-leading>09-neura-klass': { pin: ['monitor', 'desk', 'typing'] },
+  // Then products and what he learned in turn, all at the same desk, his hands on the keyboard:
+  // Klass Online, cloud, MeritHyre, testing & CI/CD, Ayantra.
+  '09-neura-klass>09-cicd': { pin: ['monitor', 'desk', 'typing'] },
+  '09-cicd>09-neura-merithyre': { pin: ['monitor', 'desk', 'typing'] },
+  '09-neura-merithyre>09-cicd-delivery': { pin: ['monitor', 'desk', 'typing'] },
+  '09-cicd-delivery>09-neura-apps': { pin: ['monitor', 'desk', 'typing'] },
 };
 
 export const planFor = (from: string, to: string): TransitionPlanSpec =>

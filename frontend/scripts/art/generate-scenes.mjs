@@ -717,6 +717,48 @@ function buildDesk(L, pfx, link, room = {}) {
   ];
 }
 
+/**
+ * A Neura Dynamics desk (chapters 09b–09d): the big monitor that builds the products, his back
+ * view handing over to his typing hands, and a desk phone for each Play Store app in `phones`.
+ */
+function neuraDesk(L, pfx, phones) {
+  const m = L.m;
+  const PHONES = {
+    'klass-online': m ? [16, 512, 84, 150] : [1196, 420, 96, 172],
+    ayantra: m ? [292, 496, 76, 136] : [1300, 432, 88, 160],
+  };
+  return [
+    ...deskRoom(L, pfx, { withMe: false }),
+    part(
+      'monitor',
+      4,
+      g(
+        monitorAt(L, { 'data-screen': 'app-build' }, m ? [10, 172, 370, 252] : [440, 96, 740, 450]),
+        { 'data-anchor': 'monitor' },
+      ),
+    ),
+    ...phones.map((key) =>
+      part(`phone-${key}`, 5, phoneAt(...PHONES[key], { 'data-screen': `app-${key}` })),
+    ),
+    me(L, 'back', { d: 0.9, m: 0.48 }, { d: 810, m: 195 }),
+    part(
+      'role-spot',
+      1,
+      rect(m ? 110 : 150, m ? 640 : 470, m ? 170 : 230, 6, 'none', { 'data-anchor': 'role' }),
+    ),
+    part(
+      'typing',
+      7,
+      g(
+        (({ x, y, k }) => at(x, y, k, renderLottie(TYPING, `${pfx}-type`, 0)))(
+          m ? TYPING_AT.m : TYPING_AT.d,
+        ),
+        { 'data-typing': true, opacity: 0, transform: 'translate(0 160)' },
+      ),
+    ),
+  ];
+}
+
 const SCENES = {
   /* 00 — Hello: Suman's waving avatar (his Lottie) on the night sky, with a greeting bubble.
      The avatar is the `me` part, so it glides straight into its place at the Jadavpur gate. */
@@ -792,7 +834,11 @@ const SCENES = {
         .join('') +
       lines
         .map((l, i) =>
-          text(qx + pad, qy + (m ? 68 : 88) + i * (m ? 17 : 28), l, m ? 12 : 16, '#3b3550'),
+          // The site redraws these from the profile's greeting (scenes/00-install.ts).
+          text(qx + pad, qy + (m ? 68 : 88) + i * (m ? 17 : 28), l, m ? 12 : 16, '#3b3550', {
+            'data-greeting-line': i,
+            'data-step': m ? 17 : 28,
+          }),
         )
         .join('');
     parts.push(part('greeting', 5, g(bubble, { 'data-greeting-bubble': true })));
@@ -885,7 +931,9 @@ const SCENES = {
       ),
       part('ground', 0, rect(0, (m ? 545 : 625) + D, L.W, L.H, '#d6c2a3')),
       part('leaves', 2, leaves),
-      part('gate', 3, m ? at(13, 432, 0.48, K.juGate()) : at(302, 209 + D, 1.1, K.juGate())),
+      // Mobile: zoom into Gate 4 so the black leaf (with the seal) and the "4" booth read clearly.
+      // Desktop keeps the wide campus view.
+      part('gate', 3, m ? at(-8, 338, 0.7, K.juGate()) : at(302, 209 + D, 1.1, K.juGate())),
       // Only Suman at the gate.
       me(L, 'front', { d: 0.8, m: 0.5 }, { d: 680, m: 190, young: true }),
     ];
@@ -1291,58 +1339,25 @@ const SCENES = {
   '09-cicd'(L, pfx) {
     return buildDesk(L, pfx, null);
   },
+  /* …and its second half, testing & CI/CD (Azure DevOps, GitHub Actions), between MeritHyre
+     and Ayantra (scenes/09-cicd-delivery.ts). */
+  '09-cicd-delivery'(L, pfx) {
+    return buildDesk(L, pfx, null);
+  },
 
-  /* 09b — Neura Dynamics, the work: as in chapter 03, the big monitor builds what he ships as
-     Tech Lead (Klass Online, Ayantra, DocPharma, MeritHyre — content/showcase.ts) while his
-     hands type; the two Play Store apps land on the desk phones; then MeritHyre's Twilio
-     A2P 10DLC onboarding (scenes/09-neura-apps.ts drives it all). */
+  /* 09b, 09c, 09d — Neura Dynamics, the work, in the order it shipped:
+     Klass Online (2025–26), then MeritHyre and Ayantra (2026),
+     with the cloud and CI/CD chapters between them. As in chapter 03, the big monitor
+     builds each product while his hands type; a Play Store app lands on its desk phone; the
+     last chapter ends with MeritHyre's Twilio A2P 10DLC onboarding (scenes/09-neura-*.ts). */
+  '09-neura-klass'(L, pfx) {
+    return neuraDesk(L, pfx, ['klass-online']);
+  },
+  '09-neura-merithyre'(L, pfx) {
+    return neuraDesk(L, pfx, []);
+  },
   '09-neura-apps'(L, pfx) {
-    const m = L.m;
-    return [
-      ...deskRoom(L, pfx, { withMe: false }),
-      part(
-        'monitor',
-        4,
-        g(
-          monitorAt(
-            L,
-            { 'data-screen': 'app-build' },
-            m ? [10, 172, 370, 252] : [440, 96, 740, 450],
-          ),
-          { 'data-anchor': 'monitor' },
-        ),
-      ),
-      part(
-        'phone-klass-online',
-        5,
-        m
-          ? phoneAt(16, 512, 84, 150, { 'data-screen': 'app-klass-online' })
-          : phoneAt(1196, 420, 96, 172, { 'data-screen': 'app-klass-online' }),
-      ),
-      part(
-        'phone-ayantra',
-        5,
-        m
-          ? phoneAt(292, 496, 76, 136, { 'data-screen': 'app-ayantra' })
-          : phoneAt(1300, 432, 88, 160, { 'data-screen': 'app-ayantra' }),
-      ),
-      me(L, 'back', { d: 0.9, m: 0.48 }, { d: 810, m: 195 }),
-      part(
-        'role-spot',
-        1,
-        rect(m ? 110 : 150, m ? 640 : 470, m ? 170 : 230, 6, 'none', { 'data-anchor': 'role' }),
-      ),
-      part(
-        'typing',
-        7,
-        g(
-          (({ x, y, k }) => at(x, y, k, renderLottie(TYPING, `${pfx}-type`, 0)))(
-            m ? TYPING_AT.m : TYPING_AT.d,
-          ),
-          { 'data-typing': true, opacity: 0, transform: 'translate(0 160)' },
-        ),
-      ),
-    ];
+    return neuraDesk(L, pfx, ['ayantra']);
   },
 
   /* 10 ★ — open source: the Flutter contributor Lottie is the room. */
@@ -1588,6 +1603,9 @@ function render(id, layoutName) {
     '08-interview': 'in',
     '09-leading': 'ld',
     '09-cicd': 'cc',
+    '09-cicd-delivery': 'cd',
+    '09-neura-merithyre': 'nm',
+    '09-neura-klass': 'nk',
     '09-neura-apps': 'na',
     '11-quiet-shelf': 'qs',
     '11-khyaati': 'kp',

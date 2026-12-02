@@ -21,7 +21,9 @@ export const CHAPTERS: Chapter[] = [
   { id: '08-interview', label: 'The Neura Dynamics interview' },
   { id: '09-leading', label: 'Leading the team' },
   { id: '09-cicd', label: 'Cloud & CI/CD', monitor: true },
-  { id: '09-neura-apps', label: 'Neura Dynamics — what we shipped', monitor: true },
+  // All of Neura's products live here; the site splits them into chapters by year
+  // (frontend/src/content/showcase.ts NEURA_CHAPTERS).
+  { id: '09-neura-apps', label: 'Neura Dynamics — products', monitor: true },
   { id: '11-quiet-shelf', label: 'Personal work — The Quiet Shelf', monitor: true },
   { id: '11-khyaati', label: 'Personal work — Khyaati Prakashan', monitor: true },
   { id: '15-departures', label: 'Departures' },

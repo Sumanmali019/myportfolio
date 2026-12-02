@@ -93,7 +93,6 @@ The build prints a warning listing every placeholder it finds. Replace them in
 | `contact.github`              | `https://github.com/your-username`        |
 | `projects[flutter-pr].url`    | the merged Flutter PR                     |
 | `projects[sse-repo].url`      | the SSE vs WebSockets repo                |
-| `apps[docpharma].summary`     | one-line description of DocPharma         |
 | `public/resume.pdf`           | placeholder PDF — drop in the real résumé |
 | `SITE_URL` (env) / robots.txt | the production domain                     |
 

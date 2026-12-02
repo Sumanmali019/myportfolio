@@ -1,5 +1,4 @@
-import { useId } from 'react';
-import { ArrowDown, ArrowUp, Monitor, Smartphone, Trash2, TriangleAlert } from 'lucide-react';
+import { ArrowDown, ArrowUp, Monitor, Smartphone, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,27 +9,36 @@ import { AiTextButton } from '@/components/bullet-ai';
 import { CollectionEditor, CollectionList } from '@/components/collection';
 import {
   AddButton,
-  ColorField,
   Field,
   MediaField,
   MediaPicker,
   NumberField,
-  TagsField,
   TextAreaField,
   TextField,
 } from '@/components/fields';
-import { SelectField, Section } from '@/components/page';
+import { PageHeader, SelectField, Section } from '@/components/page';
 import type { App, LinkKey, Showcase } from '@/lib/api';
 import { CHAPTERS, chapterLabel, formatCount, LINKS } from '@/lib/content';
 import type { Draft } from '@/lib/hooks';
-import { NameAndId, Thumb } from './simple-collections';
+import { NameAndId, ProjectsList, Thumb } from './simple-collections';
 
-export function AppsList() {
+/** Apps and projects, on one page. */
+export function AppsAndProjects() {
+  return (
+    <>
+      <PageHeader title="Apps & projects" />
+      <AppsList />
+      <ProjectsList />
+    </>
+  );
+}
+
+function AppsList() {
   return (
     <CollectionList<App>
       path="apps"
       title="Apps"
-      description="The apps in the journey: their cards on the shelf, their downloads on the odometer and their screens on the desk monitors."
+      section
       singular="app"
       empty="No apps yet."
       row={(a) => {
@@ -74,7 +82,7 @@ export function AppEditor({ id }: { id: string }) {
   return (
     <CollectionEditor<App>
       path="apps"
-      plural="Apps"
+      plural="Apps & projects"
       singular="app"
       id={id}
       title={(a) => a.name}
@@ -94,17 +102,15 @@ export function AppEditor({ id }: { id: string }) {
 
 function AppForm({ d, isNew }: { d: Draft<App>; isNew: boolean }) {
   const a = d.value;
-  const chapter = CHAPTERS.find((c) => c.id === a.scene);
   return (
     <>
-      <Section title="App" description="What the app is, and where it sits in the journey.">
-        <NameAndId d={d} isNew={isNew} shows={['phones', 'monitor', 'liveCards', 'cvMore']} />
-        <TextField d={d} path="company" label="Company" shows={['cvMore']} />
+      <Section title="App">
+        <NameAndId d={d} isNew={isNew} />
+        <TextField d={d} path="company" label="Company" />
         <SelectField
           d={d}
           path="scene"
           label="Chapter"
-          hint="Where it appears in the journey and its downloads join the odometer."
           options={CHAPTERS.map((c) => ({
             value: c.id,
             label: (
@@ -115,12 +121,11 @@ function AppForm({ d, isNew }: { d: Draft<App>; isNew: boolean }) {
             ),
           }))}
         />
+        <TextField d={d} path="role" label="Your role" optional />
         <TextAreaField
           d={d}
           path="summary"
           label="Summary"
-          shows={['phones', 'cvMore', 'liveCards']}
-          hint="On the “See it live” card, the badge is shown instead when there is one."
           rows={3}
           action={
             <AiTextButton
@@ -133,47 +138,18 @@ function AppForm({ d, isNew }: { d: Draft<App>; isNew: boolean }) {
                 role: d.value.role,
                 badge: d.value.badge,
                 about: d.value.showcase?.about,
-                stack: d.value.showcase?.stack?.join(', '),
               })}
             />
           }
         />
-        <TextField
-          d={d}
-          path="role"
-          label="Your role"
-          shows={['phones', 'cvMore']}
-          optional
-          placeholder="e.g. Lead developer"
-        />
-      </Section>
-
-      <Section title="Downloads" description="How many people installed it.">
-        <NumberField
-          d={d}
-          path="downloads"
-          label="Install count"
-          shows={['odometer']}
-          nullable
-          placeholder="Unknown"
-          hint="Added to the counter in the app’s chapter. Leave empty if you don’t know it."
-        />
-        <TextField
-          d={d}
-          path="badge"
-          label="Badge"
-          shows={['phones', 'liveCards', 'cvMore']}
-          optional
-          placeholder="e.g. 10K+ downloads"
-        />
+        <NumberField d={d} path="downloads" label="Downloads" nullable placeholder="Unknown" />
+        <TextField d={d} path="badge" label="Badge" optional placeholder="e.g. 10K+ downloads" />
       </Section>
 
       <LinksSection d={d} />
 
       <Section
-        title="Desk monitor"
-        description="Plays the app’s screens on the monitor in its chapter, then shows it going live."
-        shows={['monitor']}
+        title="On the monitor"
         action={
           <Switch
             checked={!!a.showcase}
@@ -182,13 +158,7 @@ function AppForm({ d, isNew }: { d: Draft<App>; isNew: boolean }) {
           />
         }
       >
-        {a.showcase ? (
-          <ShowcaseFields d={d} hasMonitor={!!chapter?.monitor} />
-        ) : (
-          <p className="text-sm text-muted-foreground sm:col-span-2">
-            Off: the app only appears on the shelf.
-          </p>
-        )}
+        {a.showcase ? <ShowcaseFields d={d} /> : null}
       </Section>
     </>
   );
@@ -199,11 +169,7 @@ function LinksSection({ d }: { d: Draft<App> }) {
   const filled = LINKS.filter((l) => links[l.key]);
   const primary = links.primary || filled[0]?.key || '';
   return (
-    <Section
-      title="Links"
-      description="Where people can get the app. The main link is the button on its card; the others are listed under it."
-      shows={['liveCards']}
-    >
+    <Section title="Links">
       {LINKS.map((l) => (
         <TextField
           key={l.key}
@@ -230,45 +196,24 @@ function LinksSection({ d }: { d: Draft<App> }) {
           </RadioGroup>
         </Field>
       )}
-      {filled.length === 0 && (
-        <p className="flex items-center gap-2 text-sm text-warning sm:col-span-2">
-          <TriangleAlert className="size-4" /> Without a link the shelf falls back to a Google Play
-          search.
-        </p>
-      )}
     </Section>
   );
 }
 
-function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean }) {
+function ShowcaseFields({ d }: { d: Draft<App> }) {
   const s = d.value.showcase!;
   const shots = s.shots ?? [];
   const setShots = (v: typeof shots) => d.set('showcase.shots', v);
   const after = s.store ? 'store' : s.site ? 'site' : 'none';
-  const personalId = useId();
 
   return (
     <>
-      {!hasMonitor && (
-        <p className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm sm:col-span-2">
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
-          This app’s chapter has no desk monitor, so these screens won’t play. Pick a chapter marked
-          with a monitor icon.
-        </p>
-      )}
       <MediaField d={d} path="showcase.logo" label="Logo" folder="apps" />
-      <ColorField
-        d={d}
-        path="showcase.accent"
-        label="Accent colour"
-        hint="Tints the monitor while the app plays."
-      />
       <TextAreaField
         d={d}
         path="showcase.about"
         label="About"
         rows={3}
-        hint="Shown beside the screens."
         action={
           <AiTextButton
             d={d}
@@ -279,19 +224,12 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
               company: d.value.company,
               role: d.value.role,
               summary: d.value.summary,
-              stack: d.value.showcase?.stack?.join(', '),
             })}
           />
         }
       />
-      <TagsField d={d} path="showcase.stack" label="Tech stack" />
 
-      <Field
-        label="Screenshots"
-        wide
-        error={d.error('showcase.shots')}
-        hint="Played in this order, one at a time, each with its caption."
-      >
+      <Field label="Screens" wide error={d.error('showcase.shots')}>
         <div className="flex flex-col gap-3">
           {shots.map((sh, i) => (
             <div
@@ -311,7 +249,7 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
                 />
               </div>
               <div className="flex-1 space-y-1.5">
-                <Label className="text-xs text-muted-foreground">Caption</Label>
+                <Label className="text-xs text-muted-foreground">Description</Label>
                 <Input
                   value={sh.caption}
                   placeholder="e.g. Home feed"
@@ -345,7 +283,7 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
                   variant="ghost"
                   size="icon"
                   className="text-muted-foreground hover:text-destructive"
-                  aria-label="Remove screenshot"
+                  aria-label="Remove screen"
                   onClick={() => setShots(shots.filter((_, j) => j !== i))}
                 >
                   <Trash2 />
@@ -354,50 +292,15 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
             </div>
           ))}
           <AddButton onClick={() => setShots([...shots, { url: '', caption: '' }])}>
-            Add screenshot
+            Add screen
           </AddButton>
         </div>
       </Field>
 
-      <NumberField
-        d={d}
-        path="showcase.shotSeconds"
-        label="Seconds per screen"
-        nullable
-        step={0.1}
-        placeholder="Default"
-        optional
-      />
-      <NumberField
-        d={d}
-        path="showcase.liveSeconds"
-        label="Seconds on the live page"
-        nullable
-        step={0.1}
-        placeholder="Default"
-        optional
-      />
-      <label
-        htmlFor={personalId}
-        className="flex cursor-pointer items-center justify-between gap-4 rounded-lg border p-3 sm:col-span-2"
-      >
-        <span>
-          <span className="block text-sm font-medium">Personal project</span>
-          <span className="block text-xs text-muted-foreground">
-            Marks it as your own work rather than an employer’s.
-          </span>
-        </span>
-        <Switch
-          id={personalId}
-          checked={!!s.personal}
-          onCheckedChange={(v) => d.set('showcase.personal', v || undefined)}
-        />
-      </label>
-
-      <Field label="After the screens, show" wide>
+      <Field label="Then show" wide>
         <RadioGroup
           value={after}
-          className="grid gap-2 sm:grid-cols-3"
+          className="flex flex-wrap gap-4 pt-1"
           onValueChange={(v) => {
             d.set(
               'showcase.store',
@@ -414,19 +317,12 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
           }}
         >
           {[
-            ['none', 'Nothing', 'Just the screens'],
-            ['store', 'Play Store listing', 'For a mobile app'],
-            ['site', 'Live website', 'For a web app'],
-          ].map(([v, l, h]) => (
-            <label
-              key={v}
-              className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
-            >
-              <RadioGroupItem value={v!} className="mt-0.5" />
-              <span>
-                <span className="block text-sm font-medium">{l}</span>
-                <span className="block text-xs text-muted-foreground">{h}</span>
-              </span>
+            ['none', 'Nothing'],
+            ['store', 'Play Store listing'],
+            ['site', 'Website'],
+          ].map(([v, l]) => (
+            <label key={v} className="flex cursor-pointer items-center gap-2 text-sm">
+              <RadioGroupItem value={v!} /> {l}
             </label>
           ))}
         </RadioGroup>
@@ -439,7 +335,7 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
           <TextField
             d={d}
             path="showcase.store.downloads"
-            label="Downloads text"
+            label="Downloads"
             placeholder="e.g. 10K+"
           />
           <TextField
@@ -460,13 +356,7 @@ function ShowcaseFields({ d, hasMonitor }: { d: Draft<App>; hasMonitor: boolean 
       )}
       {s.site && (
         <>
-          <TextField
-            d={d}
-            path="showcase.site.url"
-            type="url"
-            label="Site URL"
-            placeholder="https://…"
-          />
+          <TextField d={d} path="showcase.site.url" label="Site address" placeholder="example.com" />
           <TextField d={d} path="showcase.site.title" label="Site title" />
         </>
       )}

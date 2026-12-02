@@ -37,11 +37,6 @@ import ayantra2 from '../assets/apps/ayantra-2.webp?url';
 import ayantra3 from '../assets/apps/ayantra-3.webp?url';
 import ayantra4 from '../assets/apps/ayantra-4.webp?url';
 import ayantraLogo from '../assets/apps/ayantra-logo.webp?url';
-import docpharma1 from '../assets/apps/docpharma-1.webp?url';
-import docpharma2 from '../assets/apps/docpharma-2.webp?url';
-import docpharma3 from '../assets/apps/docpharma-3.webp?url';
-import docpharma4 from '../assets/apps/docpharma-4.webp?url';
-import docpharmaLogo from '../assets/apps/docpharma-logo.webp?url';
 import merithyre1 from '../assets/apps/merithyre-1.webp?url';
 import merithyre2 from '../assets/apps/merithyre-2.webp?url';
 import merithyreLogo from '../assets/apps/merithyre-logo.webp?url';
@@ -431,8 +426,8 @@ export const beworldShowcase: Showcase[] = withRemoteShowcase(
 );
 
 /**
- * Chapter 09b: what Suman ships at Neura Dynamics as Tech Lead — two Flutter apps on the Play
- * Store, then two web platforms, each with its whole stack typed out file by file (front end,
+ * Chapters 09b–09d: what Suman ships at Neura Dynamics as Tech Lead (split by `NEURA_CHAPTERS`
+ * below) — two Flutter apps on the Play Store and two web platforms, each with its whole stack typed out file by file (front end,
  * Python backend, Docker). (MeritHyre's Twilio A2P 10DLC onboarding follows on the same
  * monitor: screens/twilio-10dlc.ts.)
  */
@@ -474,23 +469,6 @@ export const neuraShowcase: Showcase[] = withRemoteShowcase(
       store: { title: 'Ayantra', publisher: 'AyantraPath Private Limited', downloads: '50+' },
     },
     {
-      key: 'docpharma',
-      name: 'DocPharma',
-      logo: docpharmaLogo,
-      about:
-        'India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.',
-      stack: ['Next.js', 'React', 'FastAPI', 'Docker'],
-      shots: [docpharma1, docpharma2, docpharma3, docpharma4],
-      captions: [
-        'Landing hero for 30-minute medicine delivery',
-        'Five-step fulfilment platform overview',
-        'Healthcare brands that trust DocPharma',
-        'Key delivery stats and partner integrations',
-      ],
-      accent: '#1e88c7',
-      site: { url: 'docpharma.in', title: 'DocPharma — Healthcare quick commerce' },
-    },
-    {
       key: 'merithyre',
       name: 'MeritHyre',
       logo: merithyreLogo,
@@ -505,6 +483,26 @@ export const neuraShowcase: Showcase[] = withRemoteShowcase(
   ],
   true,
 );
+
+/**
+ * The Neura products split into their chapters, in the order they shipped: Klass Online
+ * (2025–26), then MeritHyre and Ayantra (2026), with a chapter of something new
+ * he learned between each of the last three (scenes/09-cicd*.ts). The last chapter also takes any
+ * product published from the admin that is not named here.
+ */
+export const NEURA_CHAPTERS = {
+  '09-neura-klass': ['klass-online'],
+  '09-neura-merithyre': ['merithyre'],
+  '09-neura-apps': ['ayantra'],
+} as const;
+
+export function neuraShowcaseOf(scene: keyof typeof NEURA_CHAPTERS): Showcase[] {
+  const keys: readonly string[] = NEURA_CHAPTERS[scene];
+  const named = keys.flatMap((k) => neuraShowcase.filter((s) => s.key === k));
+  if (scene !== '09-neura-apps') return named;
+  const all = Object.values(NEURA_CHAPTERS).flat() as string[];
+  return [...named, ...neuraShowcase.filter((s) => !all.includes(s.key))];
+}
 
 /**
  * Chapter 09a, cloud engineering & CI/CD, before the Neura Dynamics work. Two halves, four

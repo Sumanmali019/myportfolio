@@ -10,8 +10,10 @@ const local = {
   name: 'Suman Mali',
   headline: 'SDE-2 · Technical Lead · Full-stack Developer',
   city: 'Kolkata, West Bengal, India',
+  // The hello bubble on the first screen (scenes/00-install.ts); also the site's description
+  // for Google and link previews.
   intro:
-    'I lead teams that ship scalable products across cloud, AI and mobile — and I like asking why the chart moved.',
+    'I’m Suman — Tech Lead / SDE II. I turn ideas into products across mobile, web & backend, and lead teams from idea to launch. Always curious, always learning.',
   about:
     'Technical Lead with a production-engineering background (Jadavpur University). I lead projects across cloud, AI and data analytics, working with engineers, designers and PMs. I do code reviews, mentoring and knowledge sharing, and help teams own their work while staying aligned with the architecture.',
   status: 'Open to roles — Kolkata · On-site / Hybrid / Remote',
@@ -23,7 +25,7 @@ const local = {
       period: 'May 2024 – Present',
       start: 2024,
       location: 'Remote',
-      apps: ['Klass Online (Google Play)', 'Ayantra (Google Play)', 'DocPharma', 'MeritHyre'],
+      apps: ['Klass Online (Google Play)', 'Ayantra (Google Play)', 'MeritHyre'],
       stack: ['AWS', 'Java', 'GenAI', 'Next.js', 'Azure DevOps'],
       highlights: [
         'Leads delivery across cloud, AI and mobile projects',
@@ -134,16 +136,6 @@ const local = {
       downloads: 50_000,
       badge: '50K+ downloads',
       summary: 'Daily current-affairs and GK quiz app.',
-    },
-    {
-      key: 'docpharma',
-      name: 'DocPharma',
-      company: 'Neura Dynamics',
-      scene: '09-neura-apps',
-      // Check: the live site's address.
-      url: 'https://docpharma.in',
-      summary:
-        'India’s first healthcare quick-commerce supply chain: prescription medicines in under 30 minutes.',
     },
     {
       key: 'klass-online',

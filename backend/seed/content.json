@@ -45,7 +45,7 @@
       "period": "May 2024 – Present",
       "start": 2024,
       "location": "Remote",
-      "apps": ["Klass Online (Google Play)", "Ayantra (Google Play)", "DocPharma", "MeritHyre"],
+      "apps": ["Klass Online (Google Play)", "Ayantra (Google Play)", "MeritHyre"],
       "stack": ["AWS", "Java", "GenAI", "Next.js", "Azure DevOps"],
       "highlights": [
         "Leads delivery across cloud, AI and mobile projects",
@@ -277,44 +277,6 @@
           "title": "Current Affairs Daily GK",
           "publisher": "BeWorld Webservice PVT LTD.",
           "downloads": "50K+"
-        }
-      }
-    },
-    {
-      "id": "docpharma",
-      "name": "DocPharma",
-      "company": "Neura Dynamics",
-      "scene": "09-neura-apps",
-      "summary": "India’s first healthcare quick-commerce supply chain: prescription medicines in under 30 minutes.",
-      "links": {
-        "web": "https://docpharma.in"
-      },
-      "showcase": {
-        "logo": "asset:apps/docpharma-logo.webp",
-        "about": "India’s first healthcare quick-commerce supply chain: prescription medicines delivered in under 30 minutes. I led the Next.js site and the Python order-dispatch services.",
-        "stack": ["Next.js", "React", "FastAPI", "Docker"],
-        "shots": [
-          {
-            "url": "asset:apps/docpharma-1.webp",
-            "caption": "Landing hero for 30-minute medicine delivery"
-          },
-          {
-            "url": "asset:apps/docpharma-2.webp",
-            "caption": "Five-step fulfilment platform overview"
-          },
-          {
-            "url": "asset:apps/docpharma-3.webp",
-            "caption": "Healthcare brands that trust DocPharma"
-          },
-          {
-            "url": "asset:apps/docpharma-4.webp",
-            "caption": "Key delivery stats and partner integrations"
-          }
-        ],
-        "accent": "#1e88c7",
-        "site": {
-          "url": "docpharma.in",
-          "title": "DocPharma — Healthcare quick commerce"
         }
       }
     },

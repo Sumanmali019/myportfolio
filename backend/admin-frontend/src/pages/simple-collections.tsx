@@ -60,11 +60,8 @@ export function NameAndId({
           }}
           path="id"
           label="ID"
-          hint="Lowercase letters, numbers and dashes. Can’t be changed later."
         />
-      ) : (
-        <TextField d={d} path="id" label="ID" readOnly hint="Set when it was created." />
-      )}
+      ) : null}
     </>
   );
 }
@@ -167,7 +164,7 @@ export function ProjectsList() {
     <CollectionList<Project>
       path="projects"
       title="Projects"
-      description="Sites, repositories and contributions. Each gets a link on the shelf and a line in the CV."
+      section
       singular="project"
       empty="No projects yet."
       row={(p) => ({
@@ -188,7 +185,7 @@ export function ProjectEditor({ id }: { id: string }) {
   return (
     <CollectionEditor<Project>
       path="projects"
-      plural="Projects"
+      plural="Apps & projects"
       singular="project"
       id={id}
       title={(p) => p.name}
@@ -209,13 +206,12 @@ export function ProjectEditor({ id }: { id: string }) {
             ) : undefined
           }
         >
-          <NameAndId d={d} isNew={isNew} shows={['liveCards', 'cvMore', 'chapterLink']} />
+          <NameAndId d={d} isNew={isNew} />
           <TextField
             d={d}
             path="url"
             type="url"
             label="Link"
-            shows={['liveCards', 'cvMore', 'chapterLink']}
             wide
             placeholder="https://…"
           />
@@ -223,7 +219,6 @@ export function ProjectEditor({ id }: { id: string }) {
             d={d}
             path="summary"
             label="Summary"
-            shows={['cvMore']}
             rows={3}
             action={
               <AiTextButton
@@ -242,15 +237,12 @@ export function ProjectEditor({ id }: { id: string }) {
             d={d}
             path="stack"
             label="Tech stack"
-            shows={['liveCards']}
-            hint="The first three appear under the name on its card."
             placeholder="Flutter, Firebase…"
           />
           <MediaField
             d={d}
             path="logo"
             label="Logo"
-            shows={['liveCards']}
             folder="projects"
             optional
           />

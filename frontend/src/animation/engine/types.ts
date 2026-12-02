@@ -13,6 +13,7 @@ export interface EngineData {
     | 'name'
     | 'headline'
     | 'city'
+    | 'intro'
     | 'experience'
     | 'projects'
     | 'apps'

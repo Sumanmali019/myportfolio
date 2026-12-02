@@ -1116,6 +1116,7 @@ export function convocationHall(idPrefix) {
  * (800×420 box; the gate stands on y = 392). Place it with `at(x, y, k, juGate())`.
  * Flat fills (gradients flattened to a base colour plus darker shade strips); grill bars
  * draw on as the part builds. Sky, trees and ground come from the scene, not from here.
+ * The university seal sits on the left (black) gate leaf only, drawn last so nothing clips it.
  */
 export function juGate() {
   const pillar = (x, w) =>
@@ -1127,6 +1128,16 @@ export function juGate() {
     for (let x = x0; x <= x1; x += step) out += line(x, y0, x, y1, '#f4f4f4', w, { class: 'draw' });
     return out;
   };
+  // Seal centred on the black leaf (125→289 × 226→386). Radius leaves margin so the full
+  // circle stays on the door; clipped so the webp's square black corners never show.
+  const sealCx = 207;
+  const sealCy = 300;
+  const sealR = 44;
+  const seal = () =>
+    `<defs><clipPath id="ju-seal-clip"><circle cx="${sealCx}" cy="${sealCy}" r="${sealR}"/></clipPath></defs>` +
+    circle(sealCx, sealCy, sealR + 3, '#1a1a1a') +
+    circle(sealCx, sealCy, sealR, '#ffffff', { stroke: '#8a1010', 'stroke-width': 3 }) +
+    `<image href="${JU_LOGO}" x="${sealCx - sealR}" y="${sealCy - sealR}" width="${sealR * 2}" height="${sealR * 2}" preserveAspectRatio="xMidYMid meet" clip-path="url(#ju-seal-clip)"/>`;
   return (
     // Beam with the name.
     rect(0, 0, 760, 58, '#e9e3d6') +
@@ -1148,11 +1159,9 @@ export function juGate() {
       'stroke-width': 2,
       opacity: 0.6,
     }) +
-    // Left gate with the university's seal (scripts/art/assets/ju-logo.webp) as its medallion.
-    rect(125, 226, 164, 160, '#2a2a2a') +
-    bars(140, 278, 13.8, 234, 378, 5) +
-    circle(205, 306, 33, '#ffffff', { stroke: '#8a1010', 'stroke-width': 2 }) +
-    `<image href="${JU_LOGO}" x="175" y="276" width="60" height="60"/>` +
+    // Left (black) gate leaf — tall enough that the seal's full circle sits on it.
+    rect(125, 220, 164, 168, '#2a2a2a') +
+    bars(140, 278, 13.8, 228, 378, 5) +
     // Folded middle gate.
     rect(400, 230, 44, 152, '#f1ede6', { stroke: '#3a3a3a', 'stroke-width': 3 }) +
     path('M408 234 L408 378 M416 234 L416 378 M424 234 L424 378 M432 234 L432 378', 'none', {
@@ -1173,7 +1182,7 @@ export function juGate() {
       'none',
       { stroke: '#b8ad9b', 'stroke-width': 2 },
     ) +
-    text(544, 218, '4', 34, '#3a3a3a', { 'text-anchor': 'middle', 'font-weight': 'bold' }) +
+    text(544, 218, '4', 40, '#3a3a3a', { 'text-anchor': 'middle', 'font-weight': 'bold' }) +
     rect(440, 380, 160, 12, '#8f6c4f') +
     // Right gate and pillar.
     rect(600, 234, 68, 150, '#2a2a2a') +
@@ -1182,7 +1191,9 @@ export function juGate() {
     rect(664, 380, 100, 14, '#5c2b2b') +
     // Lamp pole.
     rect(706, 0, 9, 392, '#e8e8e8') +
-    rect(712, 0, 3, 392, '#9a9a9a')
+    rect(712, 0, 3, 392, '#9a9a9a') +
+    // Seal last, on the black leaf only — above bars and every other gate part so it never clips.
+    seal()
   );
 }
 

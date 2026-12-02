@@ -193,36 +193,83 @@ export const scenes = [
     links: [],
   },
   {
-    id: '09-cicd',
-    module: '09-cicd',
-    svg: '09-cicd.svg',
-    title: 'Neura Dynamics — cloud engineering & CI/CD',
-    section: 'Cloud & CI/CD',
-    date: '2024-12',
+    id: '09-neura-klass',
+    module: '09-neura-klass',
+    svg: '09-neura-klass.svg',
+    title: 'Neura Dynamics — Klass Online',
+    section: 'Klass Online',
+    date: '2025-01',
     city: 'Kolkata · Remote',
     station: 'stop',
     palette: 'sky',
-    // The card, then Azure, Google Cloud, Azure DevOps and GitHub Actions: the screens flash by, then the
-    // platform's own UI plays slowly (screens/cloud-flow.ts).
+    // 2025–26: Klass Online.
+    weight: weightOf('09-neura-klass'),
+    description:
+      'Back at the desk, 2025 to 2026: Klass Online, an app to learn or teach any skill live, built for a client in Qatar. The big monitor shows a short description and its real screens turning on a carousel, each named; then it goes live on its Play Store listing and the phone on his desk stamps the downloads badge.',
+    links: [],
+  },
+  {
+    id: '09-cicd',
+    module: '09-cicd',
+    svg: '09-cicd.svg',
+    title: 'Learned — cloud engineering',
+    section: 'Cloud',
+    date: '2025-06',
+    city: 'Kolkata · Remote',
+    station: 'stop',
+    palette: 'sky',
+    // Something new I learned: the card, then Azure and Google Cloud (screens/cloud-flow.ts).
     weight: weightOf('09-cicd'),
     description:
-      'At the same desk, his hands on the keyboard, the big monitor opens a Cloud & CI/CD card: the cloud services and pipelines behind the products he leads, every change built, tested and shipped automatically. Then four platforms, one at a time: the cloud first, then testing and CI/CD. Each starts with a short description and its real console screens flashing by, each named, then its own UI plays slowly. Azure, the cloud: Azure Front Door and the resource groups, then the environment built up, a resource group, storage, Front Door and a custom domain with TLS, before the edge serves requests. Google Cloud: the Cloud Run services overview, one service’s metrics and the billing report, then a Cloud Run rollout: build, push, deploy the new revision, move the traffic across and watch requests arrive on new instances. Azure DevOps, for the repos, tests and pipelines: the production pipeline run and the boards with the Cypress testing work, then a merge to main, the Cypress tests and a release deploying stage by stage as its log streams. GitHub Actions: the workflow run, its build log and the CI job, then the workflow’s jobs, lint, type checks, unit tests, build, end-to-end tests and Lighthouse, ticking green before the deploy. Each ends with a stamp: live, running, deployed, passing.',
+      'Between projects, something new Suman learned: cloud engineering. At the same desk, the big monitor opens a card naming it, then two platforms one at a time, each with its real console screens flashing by, each named, then its own UI playing slowly. Azure: Azure Front Door and the resource groups, then the environment built up, a resource group, storage, Front Door and a custom domain with TLS, before the edge serves requests. Google Cloud: the Cloud Run services overview, one service’s metrics and the billing report, then a Cloud Run rollout: build, push, deploy the new revision, move the traffic across and watch requests arrive on new instances.',
+    links: [],
+  },
+  {
+    id: '09-neura-merithyre',
+    module: '09-neura-merithyre',
+    svg: '09-neura-merithyre.svg',
+    title: 'Neura Dynamics — MeritHyre',
+    section: 'MeritHyre',
+    date: '2026-01',
+    city: 'Kolkata · Remote',
+    station: 'stop',
+    palette: 'sky',
+    // MeritHyre, then its Twilio onboarding.
+    weight: weightOf('09-neura-merithyre'),
+    description:
+      'In 2026, MeritHyre: AI-led interviews with a recruiting assistant. Its pages slide through a browser on the big monitor and it goes live in production. Then its Twilio SMS integration: the A2P 10DLC onboarding ticks off step by step — subaccount, phone number, Trust Hub profiles, brand, campaign — the connection tests OK and it saves.',
+    links: [],
+  },
+  {
+    id: '09-cicd-delivery',
+    module: '09-cicd-delivery',
+    svg: '09-cicd-delivery.svg',
+    title: 'Learned — testing & CI/CD',
+    section: 'CI/CD',
+    date: '2026-01',
+    city: 'Kolkata · Remote',
+    station: 'stop',
+    palette: 'sky',
+    // Something new I learned: the card, then Azure DevOps and GitHub Actions (screens/cloud-flow.ts).
+    weight: weightOf('09-cicd-delivery'),
+    description:
+      'Between projects again, something new Suman learned: testing and CI/CD. The big monitor opens a card naming it, then two platforms. Azure DevOps, for the repos, tests and pipelines: the production pipeline run and the boards with the Cypress testing work, then a merge to main, the Cypress tests and a release deploying stage by stage as its log streams. GitHub Actions: the workflow run, its build log and the CI job, then the workflow’s jobs, lint, type checks, unit tests, build, end-to-end tests and Lighthouse, ticking green before the deploy.',
     links: [],
   },
   {
     id: '09-neura-apps',
     module: '09-neura-apps',
     svg: '09-neura-apps.svg',
-    title: 'Neura Dynamics — what we shipped',
-    section: 'Neura Dynamics work',
-    date: '2025-01',
+    title: 'Neura Dynamics — Ayantra',
+    section: 'Ayantra',
+    date: '2026-01',
     city: 'Kolkata · Remote',
     station: 'stop',
     palette: 'sky',
-    // Four products, Twilio, then the "see them live" shelf.
+    // Ayantra, then the "see them live" shelf.
     weight: weightOf('09-neura-apps'),
     description:
-      'Back at the desk, his hands on the keyboard, the big monitor shows what Suman shipped at Neura Dynamics as Tech Lead. Each product gets a short description and its real screens, one at a time, each named. Klass Online, an app to learn or teach any skill live, and Ayantra, a calm reflection app: their screens turn on a carousel, each goes live on its Play Store listing, and its desk phone stamps the downloads badge. Then two web platforms: DocPharma, a healthcare quick-commerce supply chain, and MeritHyre, AI-led interviews with a recruiting assistant — their pages slide through a browser, and each goes live in production. Last, MeritHyre’s Twilio SMS integration: the A2P 10DLC onboarding ticks off step by step — subaccount, phone number, Trust Hub profiles, brand, campaign — the connection tests OK and it saves.',
+      'Last of the Neura products, in 2026: Ayantra, a calm reflection app. Its screens turn on a carousel on the big monitor, it goes live on its Play Store listing and the phone on his desk stamps the downloads badge. Then a shelf with every Neura product, each linking to its store listing or site.',
     links: [],
   },
   {
@@ -232,7 +279,7 @@ export const scenes = [
     title: 'Personal work — The Quiet Shelf',
     // Both personal projects are one chapter in the player: "Personal work".
     section: 'Personal work',
-    date: '2025-06',
+    date: '2026-01',
     city: 'Kolkata',
     station: 'stop',
     palette: 'cocoa',
@@ -248,7 +295,7 @@ export const scenes = [
     svg: '11-khyaati.svg',
     title: 'Personal work — Khyaati Prakashan',
     section: 'Personal work',
-    date: '2025-09',
+    date: '2026-01',
     city: 'Kolkata',
     station: 'stop',
     palette: 'navy',

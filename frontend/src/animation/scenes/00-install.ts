@@ -10,7 +10,7 @@
 import type { SceneModule } from '../engine/types';
 import { easeIn, progress } from '../../lib/math';
 import { bindLottie, type LottieAnimation } from '../../lib/lottie';
-import { qs, setAttr, setScale } from '../../lib/svg';
+import { qs, qsa, setAttr, setScale } from '../../lib/svg';
 import waveJson from '../../assets/lottie/avatar-hand-wave.motion.json';
 import { takeOver } from './shared';
 
@@ -20,10 +20,62 @@ let wave: ((frame: number) => void) | null = null;
 let bubble: SVGGraphicsElement | null = null;
 let stars: SVGGraphicsElement | null = null;
 
+/** The bubble holds 5 lines of about 37 characters (as drawn in scripts/art/generate-scenes.mjs). */
+const LINE = 37;
+const LINES = 5;
+
+/**
+ * Break `text` into at most LINES lines of at most LINE characters, at spaces: a line also ends
+ * after a sentence once it is fairly full, and where the admin typed a line break.
+ */
+export function wrapGreeting(text: string): string[] {
+  const out: string[] = [];
+  for (const para of text.trim().split(/\n+/)) {
+    let line = '';
+    for (const word of para.trim().split(/\s+/)) {
+      if (line && (line + ' ' + word).length > LINE) {
+        out.push(line);
+        line = word;
+      } else line = line ? `${line} ${word}` : word;
+      if (/[.!?]$/.test(line) && line.length >= LINE * 0.65) {
+        out.push(line);
+        line = '';
+      }
+    }
+    if (line) out.push(line);
+  }
+  if (out.length <= LINES) return out;
+  const kept = out.slice(0, LINES);
+  kept[LINES - 1] = `${kept[LINES - 1]!.replace(/[\s.,;:!?—-]+$/, '')}…`;
+  return kept;
+}
+
+/**
+ * The bubble's text is the profile's greeting (`profile.intro`, set in the admin): the drawn
+ * lines are replaced by it, wrapped to fit, in the same place and style.
+ */
+function writeGreeting(svg: SVGSVGElement, greeting: string | undefined): void {
+  const drawn = qsa<SVGTextElement>(svg, '[data-greeting-line]');
+  const first = drawn[0];
+  if (!first || !greeting?.trim()) return;
+  const lines = wrapGreeting(greeting);
+  const y0 = Number(first.getAttribute('y'));
+  const step = Number(first.getAttribute('data-step')) || 28;
+  for (const [i, text] of lines.entries()) {
+    const el = first.cloneNode(false) as SVGTextElement;
+    el.setAttribute('y', String(y0 + i * step));
+    el.setAttribute('data-greeting-line', String(i));
+    el.textContent = text;
+    first.parentNode!.insertBefore(el, first);
+  }
+  for (const el of drawn) el.remove();
+}
+
 const scene: SceneModule = {
   id: '00-intro',
-  prepare(svg) {
+  prepare(svg, { data }) {
     takeOver(svg);
+    writeGreeting(svg, data.profile.intro);
     const lottie = qs(svg, '[data-lottie="avatar-wave"]');
     wave = lottie ? bindLottie(lottie, WAVE) : null;
     bubble = qs(svg, '[data-greeting-bubble]');

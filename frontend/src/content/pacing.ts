@@ -11,9 +11,12 @@ import { AUTO_SPEED } from '../animation/engine/pace';
 export const SECONDS = {
   '03-kolkata': 26,
   '05-hyderabad': 31,
-  '09-leading': 24,
-  '09-cicd': 24,
-  '09-neura-apps': 34,
+  '09-leading': 16,
+  '09-neura-klass': 5.5,
+  '09-cicd': 8,
+  '09-neura-merithyre': 8,
+  '09-cicd-delivery': 8,
+  '09-neura-apps': 8,
   '11-quiet-shelf': 14,
   '11-khyaati': 13.5,
 } as const;

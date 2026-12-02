@@ -1,4 +1,4 @@
-import { GraduationCap, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AiTextButton } from '@/components/bullet-ai';
 import { AddButton, MediaField, TextAreaField, TextField } from '@/components/fields';
@@ -35,33 +35,27 @@ function ProfileForm({ initial }: { initial: Profile }) {
 
   return (
     <>
-      <PageHeader
-        title="Profile"
-        description="Who you are, as the site and Google present you. Each field says where visitors see it — hover a label for details. Your CV itself is edited in the CV builder."
-      />
+      <PageHeader title="Profile" />
       <DraftForm
         d={d}
         save={(v) => api<Profile>('PUT', 'profile', tidy(v))}
         saveLabel="Save profile"
       >
         <Section title="About you">
-          <TextField d={d} path="name" label="Full name" shows={['tab', 'google']} />
-          <TextField d={d} path="city" label="City" shows={['google']} />
+          <TextField d={d} path="name" label="Full name" />
+          <TextField d={d} path="city" label="City" />
           <TextField
             d={d}
             path="headline"
             label="Headline"
-            shows={['google']}
             wide
             placeholder="e.g. Tech Lead building mobile & web products"
           />
           <TextAreaField
             d={d}
             path="intro"
-            label="Intro"
-            shows={['google']}
-            rows={2}
-            hint="One or two sentences."
+            label="Greeting"
+            rows={3}
             action={
               <AiTextButton
                 d={d}
@@ -80,7 +74,6 @@ function ProfileForm({ initial }: { initial: Profile }) {
             d={d}
             path="about"
             label="About"
-            shows={['cvMore', 'google']}
             rows={5}
             action={
               <AiTextButton
@@ -101,14 +94,13 @@ function ProfileForm({ initial }: { initial: Profile }) {
           />
         </Section>
 
-        <Section title="Contact" description="Your contact rows at the end of the journey.">
-          <TextField d={d} path="contact.email" type="email" label="Email" shows={['departures']} />
+        <Section title="Contact">
+          <TextField d={d} path="contact.email" type="email" label="Email" />
           <TextField
             d={d}
             path="contact.linkedin"
             type="url"
             label="LinkedIn"
-            shows={['departures', 'google']}
             placeholder="https://www.linkedin.com/in/…"
           />
           <TextField
@@ -116,29 +108,21 @@ function ProfileForm({ initial }: { initial: Profile }) {
             path="contact.github"
             type="url"
             label="GitHub"
-            shows={['departures', 'google']}
             placeholder="https://github.com/…"
           />
           <MediaField
             d={d}
             path="contact.resume"
             label="Résumé (PDF)"
-            shows={['download']}
-            hint="Once you publish a CV from the CV builder, its PDF is used instead."
             folder="resume"
             accept="application/pdf"
           />
         </Section>
 
-        <Section
-          title="Education"
-          description="Each school with its course and years."
-          shows={['cvMore', 'google']}
-        >
+        <Section title="Education">
           <div className="flex flex-col gap-3 sm:col-span-2">
             {education.map((_, i) => (
               <div key={i} className="flex gap-3 rounded-lg border bg-muted/30 p-4">
-                <GraduationCap className="mt-8 hidden size-5 shrink-0 text-muted-foreground sm:block" />
                 <div className="grid flex-1 gap-4 sm:grid-cols-3">
                   <div className="sm:col-span-3">
                     <TextField d={d} path={`education.${i}.school`} label="School" />

@@ -14,7 +14,7 @@ var textKinds = map[string]string{
 	"app-summary":     "A one-sentence summary of an app (12–25 words): what it is and what it does for its users. It is shown on a small app card on a phone and in a CV list, so it must read well on its own.",
 	"app-about":       "A short description of an app (2–3 sentences, 35–60 words): what it is, who it is for, and what the developer built or did on it. It is shown beside the app's screenshots on a monitor.",
 	"project-summary": "A summary of a project (1–2 sentences, 15–35 words): what it is and what was built. It is shown in a CV-style list of projects.",
-	"profile-intro":   "A personal intro in the first person (1–2 sentences, at most 35 words), warm and specific. It is shown as the site's description in Google results and link previews.",
+	"profile-intro":   "The hello greeting in the first person (2–3 short sentences, 25–30 words, at most 180 characters), warm and specific, starting with 'I’m' and the name: who they are, what they do, one personal touch. It is shown in a speech bubble on the site's first screen and as its description in Google results.",
 	"profile-about":   "An 'about me' paragraph in the first person (3–4 sentences, 50–90 words): role, strengths, how they work. It is shown in the 'more about me' part of a CV page.",
 	"cv-summary":      "A professional summary for the top of a CV (2–3 sentences, 40–70 words), in implied first person (no 'I'), e.g. 'Technical Lead with…'.",
 }

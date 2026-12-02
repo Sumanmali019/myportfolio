@@ -35,10 +35,13 @@ export function CollectionList<T extends Item>({
   singular,
   row,
   empty,
+  section,
 }: {
   path: string;
   title: string;
-  description: string;
+  description?: string;
+  /** One of several lists on a page: a small heading instead of the page's title. */
+  section?: boolean;
   singular: string;
   /** What each row shows: a leading visual, its title, a line under it, badges on the right. */
   row: (it: T) => { lead?: ReactNode; title: ReactNode; sub?: ReactNode; side?: ReactNode };
@@ -69,17 +72,23 @@ export function CollectionList<T extends Item>({
     }
   };
 
-  const header = (
+  const newButton = (
+    <Button asChild size={section ? 'sm' : 'default'}>
+      <a href={`#/${path}/new`}>
+        <Plus /> New {singular}
+      </a>
+    </Button>
+  );
+  const header = section ? (
+    <div className="mt-8 mb-3 flex items-center justify-between gap-4 first:mt-0">
+      <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+      {newButton}
+    </div>
+  ) : (
     <PageHeader
       title={title}
       description={description}
-      actions={
-        <Button asChild>
-          <a href={`#/${path}/new`}>
-            <Plus /> New {singular}
-          </a>
-        </Button>
-      }
+      actions={newButton}
     />
   );
   if (error)

@@ -16,7 +16,6 @@ export const APP_COLORS: Record<string, string> = {
   ten90: '#4f7cb8',
   beworld: '#6366f1',
   cadgk: '#e07b26',
-  docpharma: '#3f8f6a',
   'klass-online': '#5b5aa8',
   ayantra: '#a0663f',
   merithyre: '#7c4dff',

@@ -67,7 +67,7 @@ test.describe('layouts', () => {
     const ids = await page.evaluate(() => window.dayEngine.scenes);
     for (const [id, year] of [
       ['03-kolkata', '2022'],
-      ['09-neura-apps', '2025'],
+      ['09-neura-apps', '2026'],
     ] as const) {
       await gotoScene(page, ids.indexOf(id), 0.5);
       await expect(page.locator(`.scene[data-scene-id="${id}"] > svg [data-desk-year]`)).toHaveText(

@@ -7,14 +7,13 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from '@/lib/api';
 import { hasUnsaved, useRoute } from '@/lib/hooks';
 import { AnimationsPage } from '@/pages/animations';
-import { AppEditor, AppsList } from '@/pages/apps';
+import { AppEditor, AppsAndProjects } from '@/pages/apps';
 import { LoginPage, type Session } from '@/pages/login';
 import { ProfilePage } from '@/pages/profile';
 import {
   CompaniesList,
   CompanyEditor,
   ProjectEditor,
-  ProjectsList,
 } from '@/pages/simple-collections';
 import { MediaPage, OverviewPage, PublishPage } from '@/pages/site';
 
@@ -35,9 +34,9 @@ function Page({ route: [key = '', id, sub] }: { route: string[] }) {
       if (id === 'tailor') return sub ? <TailoredPage id={sub} /> : <TailorPage />;
       return <CvPage />;
     case 'apps':
-      return id ? <AppEditor id={id} /> : <AppsList />;
+      return id ? <AppEditor id={id} /> : <AppsAndProjects />;
     case 'projects':
-      return id ? <ProjectEditor id={id} /> : <ProjectsList />;
+      return id ? <ProjectEditor id={id} /> : <AppsAndProjects />;
     case 'companies':
       return id ? <CompanyEditor id={id} /> : <CompaniesList />;
     case 'animations':

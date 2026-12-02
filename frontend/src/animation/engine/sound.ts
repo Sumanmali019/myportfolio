@@ -167,19 +167,29 @@ export const CUES: Record<string, Array<[number, SoundName]>> = {
     [0.79, 'lamp'],
     [0.89, 'swoosh'],
   ],
-  // Klass Online and Ayantra go live (their badges), then the Twilio onboarding: Test connection.
-  '09-neura-apps': [
-    [0.12, 'swoosh'],
-    [0.24, 'swoosh'],
-    [0.36, 'swoosh'],
-    [0.48, 'swoosh'],
-    [0.516, 'sparkle'],
+  // Klass Online (2025–26): its screens (0 → 0.82), its listing, then the phone's badge (0.851).
+  '09-neura-klass': [
+    [0.2, 'swoosh'],
+    [0.4, 'swoosh'],
+    [0.6, 'swoosh'],
+    [0.818, 'swoosh'],
+    [0.851, 'sparkle'],
+  ],
+  // MeritHyre: its pages (0 → 0.37), it goes live, then the Twilio onboarding (0.545 →):
+  // Test connection.
+  '09-neura-merithyre': [
+    [0.19, 'swoosh'],
+    [0.374, 'swoosh'],
     [0.545, 'swoosh'],
-    [0.581, 'sparkle'],
-    [0.61, 'swoosh'],
-    [0.675, 'swoosh'],
-    [0.76, 'swoosh'],
-    [0.899, 'click'],
+    [0.955, 'click'],
+  ],
+  // Ayantra: its screens (0 → 0.55), its listing, then the phone's badge (0.569).
+  '09-neura-apps': [
+    [0.14, 'swoosh'],
+    [0.28, 'swoosh'],
+    [0.41, 'swoosh'],
+    [0.547, 'swoosh'],
+    [0.569, 'sparkle'],
   ],
   // ★ Open source. First GitHub's issue list (hold 0.02 → 0.2): it scrolls (0.034 → 0.096), the
   // pointer clicks the RenderFlex overflow issue (0.128) and it opens (0.135). Then the Lottie
@@ -201,14 +211,8 @@ export const CUES: Record<string, Array<[number, SoundName]>> = {
     [0.646, 'confetti'],
     [0.646, 'cheer'],
   ],
-  // The marketplace builds (0 → 0.36); Razorpay: UPI, Pay, paid (0.79), order placed (0.85).
+  // Razorpay only: UPI, Pay, paid (0.79), order placed (0.85). No build drumming.
   '11-khyaati': [
-    [0.04, 'press'],
-    [0.1, 'press'],
-    [0.16, 'press'],
-    [0.22, 'press'],
-    [0.28, 'press'],
-    [0.34, 'press'],
     [0.36, 'swoosh'],
     [0.64, 'swoosh'],
     [0.693, 'click'],
@@ -216,17 +220,8 @@ export const CUES: Record<string, Array<[number, SoundName]>> = {
     [0.789, 'coin'],
     [0.846, 'blip'],
   ],
-  // The Quiet Shelf builds (0 → 0.5): pages turning, then it settles.
-  '11-quiet-shelf': [
-    [0.05, 'page'],
-    [0.13, 'page'],
-    [0.21, 'page'],
-    [0.29, 'page'],
-    [0.37, 'page'],
-    [0.45, 'page'],
-    [0.5, 'thud'],
-    [0.5, 'swoosh'],
-  ],
+  // Personal work intro → Quiet Shelf: keep the monitor switch, skip page/thud drumming.
+  '11-quiet-shelf': [[0.5, 'swoosh']],
   // The board flips YOUR TEAM, then each link row; the chime again as the buttons arrive.
   '15-departures': [
     [0.04, 'flap'],
@@ -286,6 +281,9 @@ function bedFor(scene: string, hold: number): BedKind | null {
     case '09-leading':
       return hold < 0.77 ? 'home' : 'night';
     case '09-cicd':
+    case '09-cicd-delivery':
+    case '09-neura-merithyre':
+    case '09-neura-klass':
     case '09-neura-apps':
       return 'home';
     case '15-departures':
