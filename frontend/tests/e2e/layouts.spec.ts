@@ -75,4 +75,16 @@ test.describe('layouts', () => {
       );
     }
   });
+
+  test('the Hyderabad calendar tears over to 2024 as the Scaler modules start', async ({
+    page,
+  }) => {
+    await openJourney(page);
+    const ids = await page.evaluate(() => window.dayEngine.scenes);
+    const year = page.locator('.scene[data-scene-id="05-hyderabad"] > svg [data-desk-year]');
+    await gotoScene(page, ids.indexOf('05-hyderabad'), 0.3);
+    await expect(year).toHaveText('2023');
+    await gotoScene(page, ids.indexOf('05-hyderabad'), 0.98);
+    await expect(year).toHaveText('2024');
+  });
 });

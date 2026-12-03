@@ -69,6 +69,11 @@ export interface SceneModule {
    * that tells its own day; others follow the journey (engine/daylight.ts).
    */
   clock?(hold: number): number;
+  /**
+   * The year on the desk calendar at hold progress `hold`, for a scene whose story runs into a
+   * new year (undefined = the year of the scene's date).
+   */
+  year?(hold: number): number | undefined;
 }
 
 /** Looping content drawn inside a screen rect (monitor, phone, TV). */

@@ -137,6 +137,13 @@ const FRAMES: Array<[number, number]> = [
 const BUILD = { start: 0.32, end: 0.74, stop: 0.745 };
 /** Then Scaler on the same monitor, to the end of the night. */
 const STUDY: [number, number] = [0.745, 0.995];
+/** The Scaler card's share of the study window (which spans 0.745 → 0.995 of the 0.74 → 1 night). */
+const CARD_SHARE = SCALER_INTRO / ((NIGHT * (STUDY[1] - STUDY[0])) / (1 - 0.74));
+/**
+ * Scaler ran Dec 2023 – Feb 2025: the card opens in 2023, and the wall calendar tears over to
+ * 2024 as the first module starts (the engine's applyYear).
+ */
+const NEW_YEAR_AT = STUDY[0] + CARD_SHARE * (STUDY[1] - STUDY[0]);
 /**
  * At night the big monitor covers the left of the desk, so on desktop the lamp moves to the
  * right of it, where the phones were by day (svg units).
@@ -288,8 +295,7 @@ const scene: SceneModule = {
       monitor
         ? scalerStudy(monitor, scalerModules, STUDY, scalerLogo, {
             kicker: 'NOW LEARNING · BY NIGHT',
-            // The card's share of the study window (which spans 0.745 → 0.995 of the 0.74 → 1 night).
-            share: SCALER_INTRO / ((NIGHT * (STUDY[1] - STUDY[0])) / (1 - 0.74)),
+            share: CARD_SHARE,
             title: 'Scaler Academy',
             about:
               'After work at BeWorld, I study software engineering with Scaler (Dec 2023 – Feb 2025): data structures and algorithms, low- and high-level design, system design, databases, concurrency, and a capstone project.',
@@ -332,6 +338,9 @@ const scene: SceneModule = {
   },
   clock(hold) {
     return piecewise(DAY, inner(hold));
+  },
+  year(hold) {
+    return inner(hold) >= NEW_YEAR_AT ? 2024 : undefined;
   },
   update(st) {
     const state = { ...st, hold: inner(st.hold) };

@@ -122,7 +122,7 @@ export const scenes = [
     // Pipeline, each app, then the night studying Scaler module by module.
     weight: weightOf('05-hyderabad'),
     description:
-      'The BeWorld office in Hyderabad, from day to night. By day, the release pipeline on the monitor lights up stage by stage; then the monitor presents the apps Suman built — BeWorld, the Bengali social hub, then Current Affairs Daily GK — each with a short description beside a carousel of its real screens, one at a time, each named, and each goes live on its Play Store listing. The desk phones show their logos; BeWorld stamps 500K+ downloads and Current Affairs 50K+, and the odometer races up. Then dusk falls: the monitor fades, the lamp comes on, and by night he studies with Scaler on the same monitor — the Scaler curriculum ticks off module by module, DSA, LLD, HLD, System Design, Databases, Concurrency and the Capstone.',
+      'The BeWorld office in Hyderabad, from day to night. By day, the release pipeline on the monitor lights up stage by stage; then the monitor presents the apps Suman built — BeWorld, the Bengali social hub, then Current Affairs Daily GK — each with a short description beside a carousel of its real screens, one at a time, each named, and each goes live on its Play Store listing. The desk phones show their logos; BeWorld stamps 500K+ downloads and Current Affairs 50K+, and the odometer races up. Then dusk falls: the monitor fades, the lamp comes on, and by night he studies with Scaler on the same monitor — the Scaler curriculum ticks off module by module, DSA, LLD, HLD, System Design, Databases, Concurrency and the Capstone — and as the first module starts, the wall calendar’s 2023 page tears off to 2024.',
 
     links: [],
   },

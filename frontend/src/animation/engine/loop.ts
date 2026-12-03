@@ -4,7 +4,7 @@
  * together when the tab is hidden or motion is reduced.
  */
 import { mod } from '../../lib/math';
-import { qsa, setTransform, setVisible } from '../../lib/svg';
+import { qsa, setTransform, setVisible, svgEl } from '../../lib/svg';
 import { clockText, dayPart } from './daylight';
 
 export interface LoopTick {
@@ -231,8 +231,9 @@ export function applyScrolled(root: SVGSVGElement, u: number, hold: number, minu
 const yearCache = new WeakMap<ParentNode, Element[]>();
 
 /**
- * The desk calendar's year (`[data-desk-year]`, scripts/art/kit.mjs deskCalendar): always the
- * year of the scene on screen. When it changes it flips in (styles/global.css `.is-flip`).
+ * The desk calendar's year (`[data-desk-year]`, scripts/art/kit.mjs wallCalendar): always the
+ * year of the scene on screen. When it changes, the old year's page tears off the calendar and
+ * falls away, showing the new year underneath (tearPage; styles/global.css `.cal-tear`).
  */
 export function applyYear(root: ParentNode, year: number): void {
   let els = yearCache.get(root);
@@ -245,12 +246,73 @@ export function applyYear(root: ParentNode, year: number): void {
     if (el.textContent === text) continue;
     // The first time (the authored placeholder) it is just set.
     const first = !el.hasAttribute('data-year-set');
+    const old = el.textContent ?? '';
     el.textContent = text;
     el.setAttribute('data-year-set', '');
-    if (first) continue;
-    // Restart the flip.
-    el.classList.remove('is-flip');
-    void (el as SVGGraphicsElement).getBoundingClientRect();
-    el.classList.add('is-flip');
+    if (!first) tearPage(el, old);
   }
+}
+
+/**
+ * A copy of the calendar's page with the old year on it, laid over the new one: its top edge
+ * torn in a zigzag, it hangs from one corner for a moment, then drops and fades (CSS), and is
+ * removed when done.
+ */
+function tearPage(year: Element, old: string): void {
+  // Each part of the art may sit in its own wrapper (`g.pt`, engine prewrap): walk those.
+  const unit = (el: Element) =>
+    el.parentElement?.classList.contains('pt') ? el.parentElement : el;
+  const inner = (el: Element) => (el.classList.contains('pt') ? el.firstElementChild : el);
+  const cal = unit(year).parentNode as Element | null;
+  if (!cal) return;
+  // The page: the dark panel the year sits on (the last rect before it), and what is on it.
+  let at = unit(year).previousElementSibling;
+  const marks: Element[] = [];
+  while (at && inner(at)?.tagName !== 'rect') {
+    const m = inner(at);
+    if (m) marks.unshift(m);
+    at = at.previousElementSibling;
+  }
+  const panel = at && inner(at);
+  if (!panel) return;
+  const num = (k: string) => Number(panel.getAttribute(k) ?? 0);
+  const [x, y, w, h, r] = [num('x'), num('y'), num('width'), num('height'), num('rx')];
+
+  for (const prev of cal.querySelectorAll(':scope > .cal-tear')) prev.remove();
+  const sheet = svgEl('g', { class: 'cal-tear', 'aria-hidden': 'true' }, cal);
+  // Torn along the top: small uneven teeth, just under the rings.
+  const teeth = 10;
+  let edge = `M${x} ${y + 3}`;
+  for (let i = 1; i <= teeth; i++) {
+    const dy = i % 2 ? (i % 3 ? 0 : 1.5) : 4;
+    edge += ` L${(x + (w * i) / teeth).toFixed(1)} ${y + dy}`;
+  }
+  const fill = panel.getAttribute('fill') ?? '#141019';
+  svgEl(
+    'path',
+    {
+      d: `${edge} L${x + w} ${y + h - r} Q${x + w} ${y + h} ${x + w - r} ${y + h} L${x + r} ${y + h} Q${x} ${y + h} ${x} ${y + h - r} Z`,
+      fill,
+      stroke: 'rgba(255,255,255,.18)',
+      'stroke-width': 0.8,
+    },
+    sheet,
+  );
+  // A soft shade across the page as it curls away.
+  svgEl(
+    'rect',
+    { x, y: y + h * 0.55, width: w, height: h * 0.45, fill: 'rgba(0,0,0,.25)', rx: r },
+    sheet,
+  );
+  for (const m of marks) sheet.appendChild(m.cloneNode(true));
+  const was = year.cloneNode(false) as Element;
+  was.removeAttribute('data-desk-year');
+  was.removeAttribute('data-year-set');
+  was.textContent = old;
+  sheet.appendChild(was);
+
+  const done = () => sheet.remove();
+  sheet.addEventListener('animationend', done, { once: true });
+  // Also if it never animates (reduced motion, or the scene was hidden meanwhile).
+  window.setTimeout(done, 1600);
 }

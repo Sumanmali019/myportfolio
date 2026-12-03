@@ -395,7 +395,7 @@ function boot(): void {
       applyCounters(prev.svg, month, scenes[prev.index]!.city, downloads);
       applyIdle(prev.svg, idle, reduced);
       applyScrolled(prev.svg, frame.u, 1, clockOf(prev.index, 1, frame.p));
-      applyYear(prev.svg, yearOf(month));
+      applyYear(prev.svg, modules[prev.index]?.year?.(1) ?? yearOf(month));
       const st: SceneState = {
         ...base,
         svg: prev.svg,
@@ -414,7 +414,7 @@ function boot(): void {
       applyScrolled(cur.svg, frame.u, frame.hold, clockOf(cur.index, frame.hold, frame.p));
       // The year of the screen on stage: in a transition both calendars change together at the
       // handover, as the incoming one takes over (so it flips as it appears, either way).
-      applyYear(cur.svg, yearOf(month));
+      applyYear(cur.svg, modules[cur.index]?.year?.(frame.hold) ?? yearOf(month));
       const st: SceneState = {
         ...base,
         svg: cur.svg,
