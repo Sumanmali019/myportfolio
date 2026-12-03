@@ -1,8 +1,10 @@
 # Cloudflare Pages response headers (copied into dist/ by the build).
 # Same rules the site had on Vercel: security headers everywhere, long caching for hashed assets.
+# The CSP allows the Google tag / Tag Manager and GA4 (src/lib/analytics.ts). __FEEDBACK_ORIGIN__ becomes the feedback
+# API's origin at build time (astro.config.mjs), so the feedback form may post to it.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://www.google.com __FEEDBACK_ORIGIN__; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -17,6 +19,12 @@
   Cache-Control: public, max-age=86400, must-revalidate
 
 /favicon.svg
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/favicon-*.png
+  Cache-Control: public, max-age=86400, must-revalidate
+
+/apple-touch-icon.png
   Cache-Control: public, max-age=86400, must-revalidate
 
 /resume.pdf

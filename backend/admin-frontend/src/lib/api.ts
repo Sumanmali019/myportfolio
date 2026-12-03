@@ -199,6 +199,18 @@ export interface Media {
   createdAt: string;
 }
 
+/** A note a visitor sent with the site's feedback form. */
+export interface Feedback {
+  id: string;
+  at: string;
+  rating?: number;
+  /** Empty when they only rated. */
+  message?: string;
+  name?: string;
+  email?: string;
+  page?: string;
+}
+
 export interface PublishRecord {
   id: string;
   at: string;

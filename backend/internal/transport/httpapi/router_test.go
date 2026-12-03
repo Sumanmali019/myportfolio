@@ -62,6 +62,7 @@ func newServer(t *testing.T) (*httptest.Server, *fakePublisher) {
 		Publish: publish,
 		Resume: usecase.NewResumeService(resumes, jsonfile.NewCollection[*domain.TailoredResume](s, "tailored"),
 			pdf.Renderer{}, nil, publish, clock, ids),
+		Feedback: usecase.NewFeedbackService(jsonfile.NewCollection[*domain.Feedback](s, "feedback"), clock, ids),
 	}, httpapi.Options{
 		AdminUI:  fstest.MapFS{"index.html": {Data: []byte("<h1>admin</h1>")}},
 		MediaDir: filepath.Join(dir, "media"),

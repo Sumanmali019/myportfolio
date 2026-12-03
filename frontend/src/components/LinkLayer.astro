@@ -5,13 +5,16 @@
  * but focusable — focusing one scrolls its scene on stage).
  */
 import type { Link, Scene } from '../content/schema';
+import FeedbackForm from './FeedbackForm.astro';
 
 interface Props {
   scenes: Scene[];
   links: Record<string, Link>;
+  /** The feedback bubble's endpoint (undefined: it falls back to email) and email address. */
+  feedback: { endpoint?: string; email: string };
 }
 
-const { scenes, links } = Astro.props;
+const { scenes, links, feedback } = Astro.props;
 const CTA = new Set(['cta-cv', 'restart']);
 const ROW = new Set(['email', 'linkedin', 'github', 'resume']);
 const chip: Record<string, string> = {
@@ -41,6 +44,19 @@ const chip: Record<string, string> = {
             </button>
           );
         }
+        // Departures: the feedback speech bubble above his head (FeedbackForm.astro).
+        if (key === 'feedback') {
+          return (
+            <div
+              class="scene-link scene-link--bubble is-parked"
+              data-link="feedback"
+              data-scene-index={index}
+              tabindex="-1"
+            >
+              <FeedbackForm endpoint={feedback.endpoint} email={feedback.email} />
+            </div>
+          );
+        }
         const isRowKey = ROW.has(key) && scene.links.includes('cta-cv');
         // Departures' email row: the address is on the board; this copies it.
         if (key === 'email' && isRowKey) {
@@ -68,8 +84,13 @@ const chip: Record<string, string> = {
               data-link="restart"
               data-action="restart"
               data-scene-index={index}
+              aria-label="Replay the journey"
             >
-              <span class="scene-link__chip">Replay the journey</span>
+              {/* Phones: a row on the board (scenes/15-departures.ts), with a small chip. */}
+              <span class="scene-link__chip">
+                <span class="scene-link__wide">Replay the journey</span>
+                <span class="scene-link__tall">Play again ↺</span>
+              </span>
             </a>
           );
         }

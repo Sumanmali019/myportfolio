@@ -170,6 +170,9 @@ function publicHref(href: string): string {
 }
 
 /** Every link the site can show, keyed so scenes.ts can reference them by name. */
+/** Scene link keys that are buttons on stage, not entries in the link registry. */
+export const BUTTON_LINKS = new Set(['restart', 'cta-cv', 'feedback']);
+
 export function buildLinks(p: Profile): Record<string, Link> {
   const links: Record<string, Link> = {
     email: { label: `Email ${p.contact.email}`, href: `mailto:${p.contact.email}` },
@@ -224,8 +227,9 @@ export const ContentSchema = z
     const links = buildLinks(c.profile);
     for (const s of c.scenes) {
       for (const l of s.links) {
-        // 'restart' and 'cta-cv' are buttons (replay the journey, open the CV), not URLs.
-        if (!links[l] && l !== 'restart' && l !== 'cta-cv')
+        // 'restart', 'cta-cv' and 'feedback' are buttons (replay the journey, open the CV, open
+        // the feedback form), not URLs.
+        if (!links[l] && !BUTTON_LINKS.has(l))
           ctx.addIssue({
             code: 'custom',
             path: ['scenes', s.id, 'links'],

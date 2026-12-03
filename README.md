@@ -260,6 +260,12 @@ Full pipeline settings: [infra/README.md](infra/README.md).
    image URLs, sitemap; `public/robots.txt` matches) and, to build from the admin,
    `CONTENT_API_URL` = `https://admin.sumanmaliportfolio.site` (or the Cloud Run URL until
    the admin subdomain is mapped — see backend/README.md).
+   Optional: `PUBLIC_GOOGLE_TAG_ID` (default: the site's GA4 stream `G-72HK8GG135`;
+   a Tag Manager `GTM-…` container also works; empty turns analytics off; never loads on localhost or in tests)
+   and `FEEDBACK_API_URL` if the feedback bubble should post somewhere other than
+   `CONTENT_API_URL`. The bubble on the last screen (Let's connect) posts to
+   `{API}/api/v1/feedback`; notes show up in the admin under **Feedback**. With neither URL
+   set, sending it opens an email instead. The build adds the API's origin to the CSP.
 4. Custom domain: put `sumanmaliportfolio.site` on Cloudflare DNS, then `infra/cloudflare/wrangler.jsonc`
    routes attach the apex + `www` to this Worker on deploy. Point
    `admin.sumanmaliportfolio.site` at the Cloud Run service `portfolio-admin` (domain

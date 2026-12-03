@@ -359,11 +359,44 @@ html:not([data-scene='00-intro']) .start-choice {
     width: 26rem;
   }
 }
-/* Phones: in the open sky above the greeting, under the Skip pill. */
+/* Phones: a popup in the middle of a blurred page. Nothing else shows (or takes a tap) until you
+   choose or auto-play starts; then the blur lifts. Same breakpoint as the mobile art set. */
+.start-veil {
+  display: none;
+}
+@media (max-aspect-ratio: 799/1000) {
+  .start-veil {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(20 18 40 / 0.35);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    transition:
+      opacity 0.45s ease,
+      visibility 0s;
+  }
+  .start-choice.is-done ~ .start-veil,
+  html:not([data-scene='00-intro']) .start-veil {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.45s ease,
+      visibility 0s 0.45s;
+  }
+  .start-choice {
+    z-index: 46;
+    top: 0;
+    bottom: 0;
+    height: fit-content;
+    margin-block: auto;
+  }
+}
+/* Narrow screens: a little tighter. */
 @media (max-width: 480px) {
   .start-choice {
-    top: 5.4rem;
-    bottom: auto;
     gap: 0.45rem;
     padding: 0.7rem 0.6rem 0.6rem;
   }
@@ -580,6 +613,52 @@ button.scene-link {
 }
 .scene-link--cta:hover {
   box-shadow: inset 0 0 0 3px var(--paper);
+}
+/* The feedback speech bubble (FeedbackForm.astro): the link is a thin band above his head and
+   the bubble sits on it, growing upwards. */
+.scene-link--bubble {
+  display: block;
+  z-index: 1; /* over the buttons it may grow across */
+  padding: 0;
+  overflow: visible;
+}
+.scene-link--bubble:hover {
+  box-shadow: none;
+}
+.scene-link--bubble:focus {
+  outline: none;
+}
+/* Phones (the mobile art set, engine/layout.ts): the departures board has no big buttons. "See my
+   CV" goes (the player bar has CV) and "Replay the journey" is a row on the board. */
+.scene-link__tall {
+  display: none;
+}
+@media (max-aspect-ratio: 799/1000) {
+  .scene-link[data-link='cta-cv'] {
+    display: none;
+  }
+  .scene-link--cta[data-link='restart'] {
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 12px;
+    border-radius: 10px;
+  }
+  .scene-link--cta[data-link='restart']:hover {
+    box-shadow: inset 0 0 0 3px var(--mustard);
+  }
+  .scene-link--cta[data-link='restart'] .scene-link__chip {
+    padding: 0.15rem 0.5rem;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 0.72rem;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .scene-link--cta[data-link='restart'] .scene-link__wide {
+    display: none;
+  }
+  .scene-link--cta[data-link='restart'] .scene-link__tall {
+    display: inline;
+  }
 }
 .scene-link.is-parked {
   position: absolute !important;
@@ -1579,7 +1658,9 @@ html[data-stage='failed'] .player,
 html[data-stage='failed'] .cv-open,
 html[data-stage='failed'] .link-layer,
 html[data-stage='failed'] .skip__close,
-html[data-stage='failed'] .track {
+html[data-stage='failed'] .track,
+html[data-stage='failed'] .start-veil,
+html[data-stage='failed'] .start-choice {
   display: none;
 }
 html[data-stage='failed'] .skip {

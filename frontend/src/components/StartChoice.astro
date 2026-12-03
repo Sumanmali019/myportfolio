@@ -4,6 +4,8 @@
  * player bar — scroll through it yourself, or auto-play it like a video. If you don't pick one
  * within 10 seconds, auto-play starts by itself (a bar and a count show the time left). It goes
  * as soon as you choose, scroll, press play or leave the first screen (engine/index.ts).
+ * On phones it is a popup over a blurred page: the rest of the page shows once you choose (or
+ * auto-play starts).
  */
 ---
 
@@ -37,3 +39,4 @@
     Auto-play starts in <span data-start-count>10s</span>
   </p>
 </section>
+<div class="start-veil" aria-hidden="true"></div>

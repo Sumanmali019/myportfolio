@@ -316,7 +316,7 @@ export const scenes = [
     palette: 'evening',
     weight: 1.8,
     description:
-      'An airport departures board flips letter by letter to let’s connect. Its rows are the contact links: his email address in capitals (with a Copy button), LinkedIn, GitHub and Résumé; below, See my CV and Replay the journey.',
-    links: ['email', 'linkedin', 'github', 'resume', 'cta-cv', 'restart'],
+      'An airport departures board flips letter by letter to let’s connect. Its rows are the contact links: his email address in capitals (with a Copy button), LinkedIn, GitHub and Résumé; below, See my CV and Replay the journey. Above his head a speech bubble asks how the journey was: stars and a short feedback note.',
+    links: ['email', 'linkedin', 'github', 'resume', 'feedback', 'cta-cv', 'restart'],
   },
 ] satisfies SceneInput[];

@@ -1,0 +1,28 @@
+---
+/**
+ * The Google tag (src/lib/analytics.ts): the site's GA4 stream. Page views, scrolls and outbound
+ * clicks come from GA4's enhanced measurement; the site adds a few events of its own (CV opened, email
+ * copied, résumé downloaded, feedback opened / sent).
+ */
+---
+
+<script>
+  import { analyticsOn, initAnalytics, track } from '../lib/analytics';
+
+  if (analyticsOn()) {
+    const start = () => initAnalytics();
+    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 4000 });
+    else setTimeout(start, 1500);
+
+    // A few clicks worth counting on their own.
+    document.addEventListener('click', (e) => {
+      const el = (e.target as Element | null)?.closest?.<HTMLElement>(
+        '[data-cv-open], [data-copy], a[href$=".pdf"]',
+      );
+      if (!el) return;
+      if (el.matches('[data-cv-open]')) track('cv_open');
+      else if (el.matches('[data-copy]')) track('email_copy');
+      else track('resume_download');
+    });
+  }
+</script>

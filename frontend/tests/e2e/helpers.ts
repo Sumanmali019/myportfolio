@@ -35,3 +35,17 @@ export async function gotoScene(page: Page, index: number, frac = 0.5): Promise<
   await page.waitForTimeout(400);
   return id;
 }
+
+/**
+ * Phones: the first screen's question is a popup over a blurred page, and nothing else takes a
+ * tap until it is answered. Answer it ("Scroll myself") when it is up; on desktop, do nothing.
+ */
+export async function answerStart(page: Page): Promise<void> {
+  if (await page.locator('.start-veil').isVisible()) {
+    await page
+      .locator('[data-start-choice]')
+      .getByRole('button', { name: /Scroll myself/ })
+      .click();
+    await page.locator('.start-veil').waitFor({ state: 'hidden' });
+  }
+}

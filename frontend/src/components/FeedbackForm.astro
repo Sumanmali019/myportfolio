@@ -1,0 +1,448 @@
+---
+/**
+ * The feedback bubble on the last screen (Let's connect): Suman asks how the journey was, in a
+ * speech bubble like the hello one, its tail pointing at him. LinkLayer puts it over the
+ * `[data-link="feedback"]` band above his head (scenes/15-departures.ts); it grows upwards.
+ *
+ * It starts small (the question and five stars); picking a star or "Write a note" opens the
+ * rest (a note, name and email, both optional). It posts to the admin API's public
+ * POST /api/v1/feedback; built without an API URL, sending opens an email to him instead.
+ */
+interface Props {
+  /** The feedback endpoint (absolute URL), or undefined to fall back to email. */
+  endpoint?: string;
+  /** Where the email fallback goes. */
+  email: string;
+}
+
+const { endpoint, email } = Astro.props;
+const stars = [
+  [1, 'Not for me'],
+  [2, 'It was okay'],
+  [3, 'Good'],
+  [4, 'Really good'],
+  [5, 'Loved it'],
+] as const;
+---
+
+<form
+  class="fbb"
+  id="feedback"
+  aria-labelledby="fbb-title"
+  data-endpoint={endpoint ?? ''}
+  data-email={email}
+  novalidate
+>
+  <div class="fbb__ask" data-fbb-ask>
+    <p class="fbb__title" id="fbb-title">Before you go — how was the journey?</p>
+
+    <fieldset class="fbb__stars">
+      <legend class="fbb__sr">Your rating</legend>
+      <div class="fbb__star-row">
+        {
+          stars.map(([n, label]) => (
+            <label class="fbb__star" title={label}>
+              <input type="radio" name="rating" value={n} />
+              <span aria-hidden="true">★</span>
+              <span class="fbb__sr">
+                {n} {n === 1 ? 'star' : 'stars'}: {label}
+              </span>
+            </label>
+          ))
+        }
+        <span class="fbb__hint" data-fbb-hint aria-live="polite"></span>
+        <button type="button" class="fbb__write" data-fbb-open aria-expanded="false">
+          Write a note ✎
+        </button>
+      </div>
+    </fieldset>
+
+    <div class="fbb__more" data-fbb-more hidden>
+      <label class="fbb__sr" for="fbb-message">Your note</label>
+      <textarea
+        id="fbb-message"
+        name="message"
+        rows="3"
+        maxlength="2000"
+        placeholder="Share your feedback"></textarea>
+      <div class="fbb__row">
+        <label class="fbb__sr" for="fbb-name">Name (optional)</label>
+        <input
+          id="fbb-name"
+          name="name"
+          type="text"
+          maxlength="80"
+          autocomplete="name"
+          placeholder="Name (optional)"
+        />
+        <label class="fbb__sr" for="fbb-email">Email (optional, if you'd like a reply)</label>
+        <input
+          id="fbb-email"
+          name="email"
+          type="email"
+          maxlength="254"
+          autocomplete="email"
+          placeholder="Email (optional)"
+        />
+      </div>
+      <!-- Honeypot: hidden from people, bots fill it in. -->
+      <div class="fbb__hp" aria-hidden="true">
+        <label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <p class="fbb__error" data-fbb-error role="alert"></p>
+      <div class="fbb__actions">
+        <button type="button" class="fbb__btn fbb__btn--ghost" data-fbb-close>Not now</button>
+        <button type="submit" class="fbb__btn" data-fbb-submit>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fbb__done" data-fbb-done hidden>
+    <p class="fbb__title" tabindex="-1" data-fbb-thanks>Thank you! 💛</p>
+    <p class="fbb__sub">Your feedback is on its way to me. It really helps.</p>
+  </div>
+
+  <svg class="fbb__tail" viewBox="0 0 40 22" aria-hidden="true"
+    ><path d="M0 0h40L18 22z"></path></svg
+  >
+</form>
+
+<script>
+  import { track } from '../lib/analytics';
+
+  const form = document.querySelector<HTMLFormElement>('#feedback');
+  if (form) {
+    const $ = <T extends HTMLElement>(sel: string) => form.querySelector<T>(sel)!;
+    const ask = $('[data-fbb-ask]');
+    const more = $('[data-fbb-more]');
+    const done = $('[data-fbb-done]');
+    const open = $<HTMLButtonElement>('[data-fbb-open]');
+    const error = $('[data-fbb-error]');
+    const submit = $<HTMLButtonElement>('[data-fbb-submit]');
+    const hint = $('[data-fbb-hint]');
+    const message = form.elements.namedItem('message') as HTMLTextAreaElement;
+    const emailInput = form.elements.namedItem('email') as HTMLInputElement;
+    const endpoint = form.dataset.endpoint;
+    let opened = false;
+
+    const expand = (focus: boolean) => {
+      if (more.hidden) {
+        more.hidden = false;
+        open.hidden = true;
+        open.setAttribute('aria-expanded', 'true');
+        form.classList.add('is-open');
+        if (!opened) track('feedback_open');
+        opened = true;
+      }
+      if (focus) message.focus();
+    };
+    const collapse = () => {
+      more.hidden = true;
+      open.hidden = false;
+      open.setAttribute('aria-expanded', 'false');
+      form.classList.remove('is-open');
+      error.textContent = '';
+      open.focus();
+    };
+
+    open.addEventListener('click', () => expand(true));
+    $('[data-fbb-close]').addEventListener('click', collapse);
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !more.hidden) {
+        e.stopPropagation();
+        collapse();
+      }
+    });
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name !== 'rating') return;
+      hint.textContent = t.closest('label')?.getAttribute('title') ?? '';
+      error.textContent = '';
+      // A star opens the rest, without pulling focus away from the stars (arrow keys).
+      expand(false);
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const body = {
+        rating: Number(fd.get('rating') ?? 0),
+        message: String(fd.get('message') ?? '').trim(),
+        name: String(fd.get('name') ?? '').trim(),
+        email: String(fd.get('email') ?? '').trim(),
+        website: String(fd.get('website') ?? ''),
+        page: location.pathname,
+      };
+      if (!body.message && !body.rating) {
+        error.textContent = 'Pick a star or write a few words first.';
+        message.focus();
+        return;
+      }
+      if (body.email && !emailInput.checkValidity()) {
+        error.textContent = "That email doesn't look right (or leave it empty).";
+        emailInput.focus();
+        return;
+      }
+
+      // No API: hand it to their email app instead.
+      if (!endpoint) {
+        const stars = body.rating ? `Rating: ${'★'.repeat(body.rating)}\n\n` : '';
+        const from = body.name ? `\n\n— ${body.name}` : '';
+        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(
+          'Feedback on your portfolio',
+        )}&body=${encodeURIComponent(stars + body.message + from)}`;
+        track('feedback_submit', { rating: body.rating, via: 'email' });
+        return;
+      }
+
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+      error.textContent = '';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as {
+            error?: string;
+            fields?: Record<string, string>;
+          } | null;
+          const field = data?.fields && Object.values(data.fields)[0];
+          throw new Error(field || data?.error || `HTTP ${res.status}`);
+        }
+        track('feedback_submit', { rating: body.rating, via: 'form' });
+        ask.hidden = true;
+        done.hidden = false;
+        form.classList.remove('is-open');
+        $('[data-fbb-thanks]').focus();
+      } catch (err) {
+        const msg = err instanceof Error && !/^HTTP|fetch/i.test(err.message) ? err.message : '';
+        error.textContent = msg
+          ? `Couldn't send: ${msg}.`
+          : "Couldn't send right now. Please try again in a moment.";
+        submit.disabled = false;
+        submit.textContent = 'Send';
+      }
+    });
+  }
+</script>
+
+<style>
+  /* A speech bubble like the hello one (scenes/00-install.ts): paper card, tail down to him. */
+  .fbb {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin: 0 0 18px;
+    padding: 0.85rem 1.1rem 0.9rem;
+    border-radius: 20px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: var(--step--1);
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    box-shadow: 0 10px 30px rgba(20, 18, 40, 0.25);
+    transform-origin: 50% calc(100% + 18px);
+    animation: fbb-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s both;
+  }
+  @keyframes fbb-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fbb {
+      animation: none;
+    }
+  }
+  .fbb__tail {
+    position: absolute;
+    left: calc(50% - 20px);
+    bottom: -20px;
+    width: 40px;
+    height: 22px;
+  }
+  .fbb__tail path {
+    fill: var(--paper);
+  }
+  .fbb__title {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: var(--step-1);
+    line-height: 1.25;
+  }
+  /* Phones: little room between the buttons and his head, so the folded bubble stays small. */
+  @media (max-width: 600px) {
+    .fbb {
+      padding: 0.6rem 0.9rem 0.65rem;
+    }
+    .fbb__title {
+      font-size: var(--step-0);
+    }
+    .fbb__star {
+      font-size: 1.5rem;
+    }
+  }
+  .fbb__title:focus {
+    outline: none;
+  }
+  .fbb__sub {
+    margin: 0.3rem 0 0;
+    color: var(--ink-soft);
+  }
+  .fbb__ask[hidden],
+  .fbb__done[hidden],
+  .fbb__more[hidden],
+  .fbb__write[hidden] {
+    display: none;
+  }
+  .fbb__stars {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .fbb__star-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.1rem;
+  }
+  .fbb__star {
+    position: relative;
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+    color: #e8dcc6;
+    transition:
+      color 0.12s,
+      transform 0.12s;
+  }
+  .fbb__star input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .fbb__star:hover {
+    transform: scale(1.15);
+  }
+  /* Filled up to the hovered star, or (not hovering) up to the checked one. */
+  .fbb__star-row:not(:hover):has(input:checked) .fbb__star,
+  .fbb__star-row:hover .fbb__star {
+    color: var(--mustard);
+  }
+  .fbb__star-row:not(:hover) .fbb__star:has(input:checked) ~ .fbb__star,
+  .fbb__star-row:hover .fbb__star:hover ~ .fbb__star {
+    color: #e8dcc6;
+  }
+  .fbb__star:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  .fbb__hint {
+    margin-left: 0.5rem;
+    color: var(--ink-soft);
+  }
+  .fbb__write {
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--terra);
+    font: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .fbb__more {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin-top: 0.5rem;
+  }
+  .fbb textarea,
+  .fbb input[type='text'],
+  .fbb input[type='email'] {
+    width: 100%;
+    min-width: 0;
+    padding: 0.5rem 0.65rem;
+    border: 2px solid var(--cream);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    box-sizing: border-box;
+  }
+  .fbb textarea {
+    resize: vertical;
+    min-height: 4.2rem;
+  }
+  .fbb textarea:focus,
+  .fbb input:focus {
+    outline: none;
+    border-color: var(--terra);
+    box-shadow: 0 0 0 3px rgba(200, 103, 74, 0.22);
+  }
+  .fbb__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+  .fbb__error {
+    margin: 0;
+    color: #a8392a;
+  }
+  .fbb__error:empty {
+    display: none;
+  }
+  .fbb__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.45rem;
+  }
+  .fbb__btn {
+    padding: 0.45rem 1.1rem;
+    border: 2px solid var(--terra);
+    border-radius: 999px;
+    background: var(--terra);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .fbb__btn:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+  .fbb__btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .fbb__btn--ghost {
+    background: none;
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .fbb__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .fbb__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+</style>

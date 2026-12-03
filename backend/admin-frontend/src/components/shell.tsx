@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   Loader2,
   Menu,
+  MessageSquareHeart,
   Moon,
   Rocket,
   Smartphone,
@@ -25,6 +26,7 @@ import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { api, errorMessage, type PublishRecord, type Resume, type ResumeState } from '@/lib/api';
 import { cvChanged, publishFromEditor } from '@/lib/cv-bus';
+import { useNewFeedback } from '@/lib/feedback';
 import { cn } from '@/lib/utils';
 import { Confirm } from './page';
 
@@ -43,6 +45,7 @@ const CONTENT: NavItem[] = [
 const SITE: NavItem[] = [
   { key: 'media', label: 'Uploads', icon: Images },
   { key: 'publish', label: 'Publish history', icon: Rocket },
+  { key: 'feedback', label: 'Feedback', icon: MessageSquareHeart },
 ];
 
 export type Workspace = 'site' | 'cv';
@@ -101,7 +104,16 @@ function CvNav({ route, onNavigate }: { route: string[]; onNavigate?: () => void
   );
 }
 
-function NavLinks({ current, onNavigate }: { current: string; onNavigate?: () => void }) {
+function NavLinks({
+  current,
+  onNavigate,
+  badges = {},
+}: {
+  current: string;
+  onNavigate?: () => void;
+  /** A count shown beside an item (new feedback). */
+  badges?: Record<string, number>;
+}) {
   const link = ({ key, label, icon: Icon }: NavItem) => (
     <a
       key={key}
@@ -115,6 +127,14 @@ function NavLinks({ current, onNavigate }: { current: string; onNavigate?: () =>
     >
       <Icon className="size-4" />
       {label}
+      {badges[key] ? (
+        <span
+          className="ml-auto rounded-full bg-primary px-1.5 py-0.5 text-[0.7rem] leading-none font-semibold text-primary-foreground tabular-nums"
+          aria-label={`${badges[key]} new`}
+        >
+          {badges[key]}
+        </span>
+      ) : null}
     </a>
   );
   return (
@@ -351,11 +371,12 @@ export function Shell({
   // Projects live on the Apps & projects page.
   const current = route[0] === 'projects' ? 'apps' : (route[0] ?? '');
   const ws = workspaceOf(route);
+  const newFeedback = useNewFeedback();
   const nav = (close?: () => void) =>
     ws === 'cv' ? (
       <CvNav route={route} onNavigate={close} />
     ) : (
-      <NavLinks current={current} onNavigate={close} />
+      <NavLinks current={current} onNavigate={close} badges={{ feedback: newFeedback }} />
     );
   const themeButton = (
     <Button variant="ghost" size="icon" onClick={toggle} aria-label="Toggle dark mode">

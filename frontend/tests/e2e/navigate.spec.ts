@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { profile } from '../../src/content/profile';
-import { gotoScene, openJourney } from './helpers';
+import { answerStart, gotoScene, openJourney } from './helpers';
 
 test.describe('getting around', () => {
-  test('the first screen can skip the animation and show the CV', async ({ page }) => {
+  test('the first screen can skip the animation and show the CV', async ({ page }, info) => {
     await openJourney(page);
+    await answerStart(page);
     const cv = page.locator('#cv-open');
     await expect(cv).toBeVisible();
     await cv.click();
@@ -18,15 +19,18 @@ test.describe('getting around', () => {
     // Not in the middle of the journey…
     await gotoScene(page, 3, 0.5);
     await expect(cv).toBeHidden();
-    // …nor on the last screen, which has its own "See my CV" button on the board.
+    // …nor on the last screen, which has its own "See my CV" button under the board (phones:
+    // a "Play again" row on the board instead; their CV is in the player bar).
     const ids = await page.evaluate(() => window.dayEngine.scenes);
     await gotoScene(page, ids.length - 1, 0.5);
     await expect(cv).toBeHidden();
-    await expect(page.locator('.link-layer [data-link="cta-cv"]')).toBeVisible();
+    const key = info.project.name === 'mobile' ? 'restart' : 'cta-cv';
+    await expect(page.locator(`.link-layer [data-link="${key}"]`)).toBeVisible();
   });
 
   test('seek to the end on the progress bar, and back to the top', async ({ page }) => {
     await openJourney(page);
+    await answerStart(page);
     const ids = await page.evaluate(() => window.dayEngine.scenes);
     const bar = page.locator('[data-player-seek]');
     const box = (await bar.boundingBox())!;

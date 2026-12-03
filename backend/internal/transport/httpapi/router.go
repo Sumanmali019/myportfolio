@@ -21,6 +21,8 @@ type Services struct {
 	Content    *usecase.ContentService
 	Publish    *usecase.PublishService
 	Resume     *usecase.ResumeService
+	// Feedback: notes from the site's feedback form (optional).
+	Feedback *usecase.FeedbackService
 }
 
 // Options configure the router.
@@ -77,6 +79,9 @@ func NewRouter(s Services, o Options) http.Handler {
 	admin := guarded{mux: mux, wrap: auth.Middleware}
 	if s.Resume != nil {
 		mountResume(mux, admin, s.Resume)
+	}
+	if s.Feedback != nil {
+		mountFeedback(mux, admin, s.Feedback)
 	}
 	admin.HandleFunc("GET /api/v1/admin/profile", func(w http.ResponseWriter, r *http.Request) {
 		p, err := s.Profile.Get(r.Context())

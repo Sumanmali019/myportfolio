@@ -9,6 +9,7 @@ import '../styles/tokens.css';
 import '../styles/palettes.css';
 import '../styles/global.css';
 
+import Analytics from '../components/Analytics.astro';
 import LinkLayer from '../components/LinkLayer.astro';
 import LiveProjects from '../components/LiveProjects.astro';
 import Player from '../components/Player.astro';
@@ -73,14 +74,24 @@ const timeline = buildTimeline(
     beats: beats[s.id]?.length ?? 0,
   })),
 );
-const title = `${profile.name} — The journey so far`;
+// The feedback form posts to the admin API (the same one the content comes from, unless
+// FEEDBACK_API_URL says otherwise). Without either, it falls back to an email.
+const feedbackApi = (process.env.FEEDBACK_API_URL || process.env.CONTENT_API_URL)?.replace(
+  /\/$/,
+  '',
+);
+const feedbackEndpoint = feedbackApi ? `${feedbackApi}/api/v1/feedback` : undefined;
+// The tab says just "The Journey"; link previews keep his name.
+const title = 'The Journey';
+const shareTitle = `${profile.name} — The Journey`;
 const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
 ---
 
 <!doctype html>
 <html lang="en-IN" data-palette="night" data-scene={scenes[0]!.id}>
   <head>
-    <SeoHead title={title} description={description} profile={profile} />
+    <SeoHead title={title} shareTitle={shareTitle} description={description} profile={profile} />
+    <Analytics />
     <link rel="preload" href={dmMono400} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmMono500} as="font" type="font/woff2" crossorigin />
     <noscript>
@@ -92,6 +103,7 @@ const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
         .live-layer,
         .player,
         .start-choice,
+        .start-veil,
         .cv-open,
         .skip__close,
         .track {
@@ -116,7 +128,11 @@ const description = `${profile.headline}, ${profile.city}. ${profile.intro}`;
   <body>
     <SkipTheDay profile={profile} skills={skills} links={links} />
     <Stage screens={timeline.total + 1} />
-    <LinkLayer scenes={scenes} links={links} />
+    <LinkLayer
+      scenes={scenes}
+      links={links}
+      feedback={{ endpoint: feedbackEndpoint, email: profile.contact.email }}
+    />
     <LiveProjects scenes={scenes} />
     <Player scenes={scenes} />
     <StartChoice />

@@ -240,8 +240,9 @@ function boot(): void {
         goto(0, 0, reduced);
       });
     }
-    // Keyboard users can tab to any scene's links: focusing one brings its scene on stage.
-    a.addEventListener('focus', () => {
+    // Keyboard users can tab to any scene's links: focusing one (or a field inside one, like
+    // the feedback bubble's) brings its scene on stage.
+    a.addEventListener('focusin', () => {
       const idx = Number(a.dataset.sceneIndex);
       if (Number.isFinite(idx) && idx !== lastFrame?.index) goto(idx, 0.12, true);
     });

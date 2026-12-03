@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { api } from '@/lib/api';
 import { hasUnsaved, useRoute } from '@/lib/hooks';
 import { AnimationsPage } from '@/pages/animations';
+import { FeedbackPage } from '@/pages/feedback';
 import { AppEditor, AppsAndProjects } from '@/pages/apps';
 import { LoginPage, type Session } from '@/pages/login';
 import { ProfilePage } from '@/pages/profile';
@@ -45,6 +46,8 @@ function Page({ route: [key = '', id, sub] }: { route: string[] }) {
       return <MediaPage />;
     case 'publish':
       return <PublishPage />;
+    case 'feedback':
+      return <FeedbackPage />;
     default:
       return <PageHeader title="Not found" description="That page doesn’t exist." />;
   }

@@ -51,6 +51,7 @@ type repos struct {
 	publishes  usecase.Repository[*domain.Publish]
 	resumes    usecase.Repository[*domain.Resume]
 	tailored   usecase.Repository[*domain.TailoredResume]
+	feedback   usecase.Repository[*domain.Feedback]
 	ready      func(context.Context) error
 	close      func() error
 }
@@ -72,6 +73,7 @@ func openRepos(ctx context.Context, cfg config.Config) (*repos, error) {
 			publishes:  fsrepo.NewCollection[*domain.Publish](client, p, "publishes"),
 			resumes:    fsrepo.NewCollection[*domain.Resume](client, p, "resume"),
 			tailored:   fsrepo.NewCollection[*domain.TailoredResume](client, p, "tailored_resumes"),
+			feedback:   fsrepo.NewCollection[*domain.Feedback](client, p, "feedback"),
 			ready: func(ctx context.Context) error {
 				_, err := client.Collection(p + "profile").Limit(1).Documents(ctx).GetAll()
 				return err
@@ -93,6 +95,7 @@ func openRepos(ctx context.Context, cfg config.Config) (*repos, error) {
 		publishes:  jsonfile.NewCollection[*domain.Publish](s, "publishes"),
 		resumes:    jsonfile.NewCollection[*domain.Resume](s, "resume"),
 		tailored:   jsonfile.NewCollection[*domain.TailoredResume](s, "tailored_resumes"),
+		feedback:   jsonfile.NewCollection[*domain.Feedback](s, "feedback"),
 		ready:      func(context.Context) error { return nil },
 		close:      func() error { return nil },
 	}, nil
@@ -197,6 +200,7 @@ func run() error {
 		Content:    content,
 		Publish:    publish,
 		Resume:     resume,
+		Feedback:   usecase.NewFeedbackService(r.feedback, clock, ids),
 	}, httpapi.Options{
 		Auth:          auth,
 		AdminUI:       web.Admin(),

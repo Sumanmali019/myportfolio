@@ -15,7 +15,7 @@ const svgOf = (layout: string, file: string) =>
 
 /** Links that scene modules create at runtime (contact rows on the departures board). */
 const RUNTIME_LINKS: Record<string, string[]> = {
-  '15-departures': ['email', 'linkedin', 'github', 'resume'],
+  '15-departures': ['email', 'linkedin', 'github', 'resume', 'feedback'],
 };
 
 const CSS_CLASSES = [

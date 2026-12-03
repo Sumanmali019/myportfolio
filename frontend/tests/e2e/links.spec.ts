@@ -45,6 +45,8 @@ test.describe('links', () => {
     expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const link = stageLinks.nth(i);
+      // Not on this layout at all (phones have no "See my CV" under the board).
+      if (await link.evaluate((el) => getComputedStyle(el).display === 'none')) continue;
       const sceneIndex = Number(await link.getAttribute('data-scene-index'));
       await link.focus();
       await expect(link).toBeFocused();
@@ -64,12 +66,16 @@ test.describe('links', () => {
 
   test('departures board: real links, the email copies, See my CV opens the CV', async ({
     page,
-  }) => {
+  }, info) => {
+    const phone = info.project.name === 'mobile';
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await openJourney(page);
     const index = scenes.findIndex((s) => s.id === '15-departures');
     await gotoScene(page, index, 0.95);
-    for (const key of ['email', 'linkedin', 'github', 'resume', 'cta-cv', 'restart']) {
+    const keys = ['email', 'linkedin', 'github', 'resume', 'feedback', 'restart'];
+    // Phones have no "See my CV" button under the board (the player bar has CV).
+    if (!phone) keys.push('cta-cv');
+    for (const key of keys) {
       await expect(
         page.locator(`.link-layer [data-scene-index="${index}"][data-link="${key}"]`),
         key,
@@ -80,11 +86,21 @@ test.describe('links', () => {
     await copy.click();
     await expect(copy).toContainText('Copied');
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(profile.contact.email);
-    // See my CV opens the CV.
-    await page.locator(`.link-layer [data-link="cta-cv"]`).click();
-    await expect(page.locator('#skip')).toBeVisible();
+    // The feedback bubble asks for stars; a star opens the note, Escape folds it away again.
+    await expect(page.locator('#feedback')).toBeVisible();
+    await expect(page.locator('#fbb-message')).toBeHidden();
+    await page.locator('.fbb__star').nth(4).click();
+    await expect(page.locator('#fbb-message')).toBeVisible();
+    await page.locator('#fbb-message').focus();
     await page.keyboard.press('Escape');
-    await expect(page.locator('#skip')).toBeHidden();
+    await expect(page.locator('#fbb-message')).toBeHidden();
+    // See my CV opens the CV.
+    if (!phone) {
+      await page.locator(`.link-layer [data-link="cta-cv"]`).click();
+      await expect(page.locator('#skip')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#skip')).toBeHidden();
+    }
     await page.getByRole('link', { name: 'Replay the journey' }).click();
     await page.waitForFunction(() => window.dayEngine.frame()?.index === 0);
   });

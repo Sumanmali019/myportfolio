@@ -10,6 +10,7 @@ import {
   FolderClosed,
   FolderGit2,
   FolderOpen,
+  MessageSquareHeart,
   Loader2,
   Smartphone,
   Trash2,
@@ -36,6 +37,7 @@ import {
   upload,
   type Animation,
   type App,
+  type Feedback,
   type Media,
   type Profile,
   type Project,
@@ -43,6 +45,8 @@ import {
 } from '@/lib/api';
 import { formatCount } from '@/lib/content';
 import { useLoad } from '@/lib/hooks';
+import { averageRating, isNew, loadFeedback } from '@/lib/feedback';
+import { FeedbackItem, Stars } from '@/pages/feedback';
 import { cn } from '@/lib/utils';
 
 /* ------------------------------------------------------------------ publish status */
@@ -87,12 +91,13 @@ export function OverviewPage() {
       getList<Project>('projects'),
       getList<Animation>('animations'),
       getList<PublishRecord>('publish'),
+      loadFeedback(),
     ]),
   );
   useOnPublish(reload);
   if (error) return <PageError error={error} retry={reload} />;
   if (!data) return <PageLoading />;
-  const [apps, projects, animations, publishes] = data;
+  const [apps, projects, animations, publishes, feedback] = data;
   const downloads = apps.reduce((n, a) => n + (a.downloads ?? 0), 0);
   const last = publishes[0];
   const noLink = apps.filter((a) => !a.links?.playStore && !a.links?.appStore && !a.links?.web);
@@ -170,7 +175,61 @@ export function OverviewPage() {
           </CardContent>
         </Card>
       </div>
+
+      <FeedbackSummary items={feedback} />
     </>
+  );
+}
+
+/** Overview: what visitors said lately in the site's feedback bubble. */
+function FeedbackSummary({ items }: { items: Feedback[] }) {
+  const { average, rated } = averageRating(items);
+  const fresh = items.filter((f) => isNew(f)).length;
+  return (
+    <Card className="mt-6">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1.5">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <MessageSquareHeart className="size-4" /> Visitor feedback
+          </CardTitle>
+          <CardDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {items.length === 0 ? (
+              'No feedback yet: it comes from the bubble on the site’s last screen.'
+            ) : (
+              <>
+                <span>
+                  {items.length} {items.length === 1 ? 'note' : 'notes'}
+                  {fresh > 0 && <> · {fresh} new</>}
+                </span>
+                {rated > 0 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Stars n={Math.round(average)} /> {average.toFixed(1)} average
+                  </span>
+                )}
+              </>
+            )}
+          </CardDescription>
+        </div>
+        {items.length > 0 && (
+          <Button size="sm" variant="outline" asChild>
+            <a href="#/feedback">
+              See all <ArrowRight />
+            </a>
+          </Button>
+        )}
+      </CardHeader>
+      {items.length > 0 && (
+        <CardContent>
+          <ul className="flex flex-col gap-3">
+            {items.slice(0, 3).map((f) => (
+              <li key={f.id}>
+                <FeedbackItem f={f} fresh={isNew(f)} />
+              </li>
+            ))}
+          </ul>
+        </CardContent>
+      )}
+    </Card>
   );
 }
 

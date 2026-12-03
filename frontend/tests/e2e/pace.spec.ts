@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { gotoScene, openJourney } from './helpers';
+import { answerStart, gotoScene, openJourney } from './helpers';
 
 test.describe('pace', () => {
   test('plays like a video: play, pause, speed, time', async ({ page }) => {
     await openJourney(page);
+    await answerStart(page);
     const player = page.locator('[data-player]');
     await expect(player.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     await expect(player.locator('[data-player-total]')).not.toHaveText('0:00');
@@ -28,6 +29,23 @@ test.describe('pace', () => {
     await choice.getByRole('button', { name: /Auto-play/ }).click();
     await expect(page.locator('html')).toHaveAttribute('data-travel', 'auto');
     await expect(choice).toBeHidden();
+  });
+
+  test('phones: the question is a popup, the page shows once it is answered', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phones only');
+    await openJourney(page);
+    const veil = page.locator('.start-veil');
+    await expect(veil).toBeVisible();
+    // The page behind takes no taps yet.
+    await expect(page.locator('#cv-open').click({ trial: true, timeout: 1000 })).rejects.toThrow();
+    await page
+      .locator('[data-start-choice]')
+      .getByRole('button', { name: /Auto-play/ })
+      .click();
+    await expect(veil).toBeHidden();
+    await expect(page.locator('html')).toHaveAttribute('data-travel', 'auto');
   });
 
   test('choosing to scroll yourself keeps it manual', async ({ page }) => {

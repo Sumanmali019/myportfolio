@@ -3,6 +3,7 @@ import { beats } from '../../src/content/beats';
 import { profile } from '../../src/content/profile';
 import { scenes } from '../../src/content/scenes';
 import {
+  BUTTON_LINKS,
   buildLinks,
   downloadsByScene,
   findPlaceholders,
@@ -56,8 +57,7 @@ describe('content', () => {
   it('builds every link the scenes reference', () => {
     const links = buildLinks(loadContent().profile);
     for (const s of scenes)
-      for (const l of s.links)
-        if (l !== 'restart' && l !== 'cta-cv') expect(links[l]).toBeDefined();
+      for (const l of s.links) if (!BUTTON_LINKS.has(l)) expect(links[l]).toBeDefined();
     for (const l of Object.values(links)) expect(l.href).toMatch(/^(https:\/\/|mailto:|\/)/);
   });
 
